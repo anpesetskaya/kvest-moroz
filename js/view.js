@@ -44,7 +44,7 @@ var View = (function () {
       (s.common.length ? '<div class="common"><div class="q">' + s.ask + '</div>' + s.common.map(function (b) { return blocks[b.b](b, q); }).join('') + '</div>' : '');
   }
   function foot(s, q) {
-    var o = (s.owner ? 'Ищите вещь агента: ' + esc(s.owner) + '. ' : '');
+    var o = (s.owner ? 'Это вещь агента по имени ' + esc(s.owner) + '. ' : '');
     return q.team ? '<p class="join">' + s.join.replace(/[<>&]/g, '') + ' ' + o + (s.finder && !s.last ? '<span>Следующую карточку достаёт ' + esc(s.finder) + '.</span>' : '') + '</p>' : '';
   }
   function route(s, N) {
@@ -82,7 +82,7 @@ var View = (function () {
   }
   function prep(q) {
     var n = q.cards.length, gift = P[q.input.gift], where = 'Место: ' + gift.name.toLowerCase() + '. ', young = q.low < 7, li = [];
-    if (q.printer) li.push('Напечатайте листы' + (q.kids.length < 3 ? ', разрежьте карточки пополам' : '') + '. Сложите каждую текстом внутрь и напишите номер снаружи.');
+    if (q.printer) li.push('Напечатайте листы' + (q.kids.length < 3 ? ', разрежьте карточки пополам' : '') + '. Сложите каждую карточку текстом внутрь и напишите номер снаружи.');
     else li.push('Возьмите ' + n + ' бумажек и поставьте номера от 1 до ' + n + '. Перепишите на них карточки или показывайте их с телефона: нашли бумажку 3, открываете карточку 3.');
     li.push('Разложите карточки по таблице за 10 минут до игры, пока дети не видят.');
     li.push(q.input.big ? 'Подарок большой, он ждёт в закрытой комнате. В тайник положите ' + (q.printer ? (q.team ? 'дипломы' : 'диплом') : 'записку «Подарок у взрослых. Пароль: снег идёт»') + '. ' + where + gift.gift :
@@ -91,9 +91,9 @@ var View = (function () {
     return '<ol class="prep">' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>';
   }
   function cheat(q, live) {
-    return '<table class="cheat"><thead><tr><th>№</th><th>Куда положить</th><th>Ответ: куда ведёт</th><th>Запасная подсказка</th></tr></thead><tbody>' + q.steps.map(function (s) {
+    return '<table class="cheat"><thead><tr><th>№</th><th>Куда положить</th><th>Ведёт к (ответ)</th><th>Запасная подсказка</th></tr></thead><tbody>' + q.steps.map(function (s) {
       var x = say(s, q), w = s.n ? '<b>' + placeName(s.from, q) + '</b>' + P[s.from].hide : '<b>Письмо</b>Отдайте в начале.';
-      return '<tr><td>' + (s.n || icon('mail')) + '</td><td>' + w + '</td><td data-l="Ответ"><b>' + (s.last ? 'Тайник: ' : '') + low(s.to) + (s.owner ? ' (' + esc(s.owner) + ')' : '') + '</b>' + x + '</td><td data-l="Запасная подсказка">' + (s.last ? giftHint(s.to) : s.hint) + (live && s.n ? '<span class="edit"><button class="mini" data-swap="' + s.n + '">Заменить задание</button>' + (s.last || q.total <= TASKS.minCards ? '' : '<button class="mini" data-drop="' + s.n + '">Убрать</button>') + '</span>' : '') + '</td></tr>';
+      return '<tr><td>' + (s.n || icon('mail')) + '</td><td data-l="Положить">' + w + '</td><td data-l="Ведёт к"><b>' + (s.last ? 'Тайник: ' : '') + low(s.to) + (s.owner ? ' (' + esc(s.owner) + ')' : '') + '</b>' + x + '</td><td data-l="Запасная подсказка">' + (s.last ? giftHint(s.to) : s.hint) + (live && s.n ? '<span class="edit"><button class="mini" data-swap="' + s.n + '">Заменить задание</button>' + (s.last || q.total <= TASKS.minCards ? '' : '<button class="mini" data-drop="' + s.n + '">Убрать</button>') + '</span>' : '') + '</td></tr>';
     }).join('') + '</tbody></table>';
   }
   function giftHint(id) { return P[id].hint.split('. ')[0].replace(/\.$/, '') + '. Ищи там!'; }
@@ -104,9 +104,10 @@ var View = (function () {
       ['Нашли карточку раньше времени', 'Заберите её и отдайте, когда дойдёт очередь. Порядок по номерам.'],
       ['Карточка пропала или порвалась', 'Найдите её во вкладке «Карточки» или сразу назовите место из таблицы.'],
       ['Устали', 'На телефоне удерживайте «Взрослым» и нажмите «Короче». С бумагой отдайте сразу карточку № ' + q.cards.length + (q.cards[q.cards.length - 1].type === 'meta' ? ' и назовите ответ: она собирается из букв с остальных карточек.' : ', она ведёт к тайнику.')],
-      ['Дома кошка, собака или малыш', 'Не кладите карточки на пол и в обувь: прикрепите повыше, на уровне глаз ребёнка. Мелкие подарки и скотч уберите от малышей.'],
-      ['Под ёлкой много подарков', 'Отметьте нужный снежинкой и предупредите, что ищем именно его.']
     ];
+    var low = q.kids.some(function (k) { return k.band === 3; });
+    if (q.input.pet || low) l.push([q.input.pet ? 'Питомец нашёл карточку первым' : 'Малыш тянет всё в рот', 'Держите карточки на уровне глаз ребёнка, не на полу. ' + (low ? 'Скотч, кнопки и мелкие подарки уберите подальше.' : 'Порвал — дайте ту же карточку с телефона.')]);
+    if (q.input.gift === 'tree' || q.path.indexOf('tree') >= 0) l.push(['Под ёлкой много подарков', 'Привяжите к нужному бантик или наклейку и скажите: ищем подарок с бантиком.']);
     if (q.team) l.push(['Старший решает за всех', 'Напомните правило: помогать вопросом, ответ говорит хозяин задания.'], ['Кто-то ушёл из игры', 'Его часть решает взрослый, ответы в таблице.']);
     if (!q.printer) l.push(['Сел телефон', 'Заранее перепишите на бумагу столбец «Ответ»: с ним игру можно довести на словах.']);
     return '<div class="trouble"><h3>Если что-то пошло не так</h3><dl>' + l.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl></div>';
@@ -159,7 +160,7 @@ var View = (function () {
   function text(s, q) {
     var pl = function (bs) { return bs.map(function (b) { return '\n' + plain[b.b](b); }).join(''); };
     return s.parts.map(function (p) { return (q.team ? p.kid.name + '. ' : '') + p.task.text + pl(p.task.blocks); }).join('\n\n') + (s.common.length ? '\n\n' + s.ask + pl(s.common) : '') +
-      (q.team ? '\n\n' + s.join + (s.owner ? ' Ищите вещь агента: ' + s.owner + '.' : '') : '') + (s.clue ? '\n\nУлика: ' + s.clue : '');
+      (q.team ? '\n\n' + s.join + (s.owner ? ' Это вещь агента по имени ' + s.owner + '.' : '') : '') + (s.clue ? '\n\nУлика: ' + s.clue : '');
   }
   return {free: free, freeSheet: freeSheet, card: card, letter: letter, diploma: diploma, diplomas: diplomas, cheat: cheat, prep: prep, trouble: trouble, sheets: sheets, text: text, esc: esc, giftHint: giftHint};
 })();

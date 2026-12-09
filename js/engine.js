@@ -140,7 +140,7 @@ var Engine = (function (PLACES, TASKS, THEME) {
     var spare = ALL.filter(function (id) { return path.indexOf(id) < 0; });
     var decoys = function (n) { return mix(spare).slice(0, n); };
     var likes = input.interests.map(function (id) { return THEME.interests.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
-    var ask3 = deck(TASKS.ask3), ask5 = deck(TASKS.ask5), ask10 = deck(TASKS.ask10), story = deck(TASKS.story7), shift10 = deck(TASKS.shift10), patrol = deck(TASKS.patrol), flips = deck(['reverse', 'pairs']);
+    var ask3 = deck(TASKS.ask3), ask5 = deck(TASKS.ask5), ask10 = deck(TASKS.ask10), story = deck(TASKS.story7), shift10 = deck(TASKS.shift10), patrol = deck(TASKS.patrol), patrol10 = deck(TASKS.patrol10), flips = deck(['reverse', 'pairs']);
 
     /* ---------- кусочки ---------- */
     function opts(n, to, rows) {
@@ -282,7 +282,7 @@ var Engine = (function (PLACES, TASKS, THEME) {
     function task(kind, p, b) { var t = make[kind](p, b); t.kind = kind; return t; }
 
     /* ---------- командная карточка ---------- */
-    var turn = int(0, K - 1), guard = function () { return {kind: 'patrol', text: patrol(), blocks: []}; };
+    var turn = int(0, K - 1), guard = function (k) { return {kind: 'patrol', text: k && k.band === 10 ? patrol10() : patrol(), blocks: []}; };
     function teamStep(type, p, i) {
       var who = function (n) { return kids[(turn + i + n) % K]; }, parts = {}, out = {common: [], join: ''};
       var put = function (k, t) { parts[kids.indexOf(k)] = t; };
@@ -305,7 +305,7 @@ var Engine = (function (PLACES, TASKS, THEME) {
         } else { out.mode = 'sum'; out.ask = 'Теперь посчитайте всё вместе. Какое число вышло?'; out.common = [opts(total, p.id, 4)]; out.total = total; out.join = 'Нашли число? Идите туда вместе!'; }
       } else if (type === 'cross') {
         var s = crossSet(p, kids.map(function (k) { return k.band; }), 2);
-        kids.forEach(function (k, j) { put(k, s.rules[j] ? {kind: 'cross', text: crossText(s.rules[j]), rules: [s.rules[j]], blocks: []} : guard()); });
+        kids.forEach(function (k, j) { put(k, s.rules[j] ? {kind: 'cross', text: crossText(s.rules[j]), rules: [s.rules[j]], blocks: []} : guard(k)); });
         out.mode = 'cross'; out.ask = 'Каждый вычёркивает своё. Что останется?'; out.common = [{b: 'items', items: s.items}]; out.join = 'Осталось одно? Идите туда вместе!';
       } else if (type === 'glue') {
         var ls = p.word.split(''), n = spellers.map(function () { return 1; }), w = spellers.map(function (k) { return k.band === 5 ? 2 : 3; });
@@ -319,13 +319,13 @@ var Engine = (function (PLACES, TASKS, THEME) {
           if (k.band === 5 && !printer) t.text = 'Слушай слова. Какая у каждого первая буква?';
           t.kind = 'chunk'; put(k, t);
         });
-        kids.forEach(function (k) { if (!parts[kids.indexOf(k)]) put(k, guard()); });
+        kids.forEach(function (k) { if (!parts[kids.indexOf(k)]) put(k, guard(k)); });
         out.mode = 'glue'; out.order = spellers.map(function (k) { return kids.indexOf(k); });
         out.join = names.length > 1 ? 'Сложите буквы по порядку: ' + names.join(', ') + '. Вышло слово? Идите туда!' : 'Вышло слово? Идите туда вместе!';
       } else {   // tiles: команда малышей собирает одну картинку
         out.mode = 'tiles'; out.ask = 'Картинка рассыпалась! Что на ней было?'; out.common = task('tiles', p, 3).blocks; out.join = 'Узнали? Идите туда вместе!';
       }
-      kids.forEach(function (k, j) { if (!parts[j]) put(k, guard()); });
+      kids.forEach(function (k, j) { if (!parts[j]) put(k, guard(k)); });
       out.parts = kids.map(function (k, j) { return {kid: k, task: parts[j]}; });
       out.finder = who(2).name;
       return out;
@@ -354,17 +354,18 @@ var Engine = (function (PLACES, TASKS, THEME) {
     var ranks = mix(TASKS.ranks);
     return {
       version: TASKS.version, total: N, id: String(1000 + seed % 9000), input: input, kids: kids, team: team, printer: printer, path: path, steps: steps, owners: owners, low: low, top: top,
-      letter: {hello: f(L.hello), body: [f(L.body[0])].concat(praise(input, team), L.body.slice(1).map(f),low > 3 && K < 3 && like ? like.letter : [], (low > 3 || team) && K < 4 && pet ? fill(THEME.pet.letter, v) : []), rules: L.rules, lead: L.lead},
+      letter: {hello: f(L.hello), body: [f(L.body[0])].concat(praise(input, team, kids[0].name, low), L.body.slice(1).map(f),low > 3 && K < 3 && like ? like.letter : [], (low > 3 || team) && K < 4 && pet ? fill(THEME.pet.letter, v) : []), rules: L.rules, lead: L.lead},
       cards: steps.slice(1),
       final: {title: F.title, text: F.text, extra: like ? like.end : '', gift: input.big ? F.big : team ? (input.gifts === 'own' ? F.own : F.shared) : '', sign: F.sign,
-        kids: kids.map(function (k, i) { return {name: k.name, rank: F.rankBase + ', ' + (team ? ranks[i % ranks.length] : like ? like.rank : ranks[0])}; })}
+        kids: kids.map(function (k, i) { return {name: k.name, rank: F.rankBase + ', ' + (team ? (i === 0 && like ? like.rank : ranks[i % ranks.length]) : like ? like.rank : ranks[0])}; })}
     };
   }
 
   /* похвала: выбранные поводы и свои слова родителя */
-  function praise(input, team) {
-    var p = input.praise || {}, ids = (p.ids || []).map(function (id) { return (THEME.praise.filter(function (x) { return x.id === id; })[0] || {}).short; }).filter(Boolean);
-    return (ids.length ? ['В ' + (team ? 'вашем' : 'твоём') + ' деле особая отметка: ' + list(ids) + '. Такие агенты нам и нужны.'] : []).concat(p.text ? ['И ещё я знаю вот что: ' + p.text] : []);
+  function praise(input, team, name, low) {   // своими словами родитель пишет про одного ребёнка (того, кому было письмо), в команде называем его по имени
+    var p = input.praise || {}, ps = (p.ids || []).map(function (id) { return THEME.praise.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+    var marks = !ps.length ? [] : low === 3 && !team ? ['Я знаю: ' + list(ps.map(function (x) { return x.say; })) + '. Молодец!'] : ['В ' + (team ? 'вашем' : 'твоём') + ' деле особая отметка: ' + list(ps.map(function (x) { return x.short; })) + '. Такие агенты нам и нужны.'];
+    return marks.concat(p.text ? [team ? name + ', про тебя я знаю вот что: ' + p.text : 'И ещё я знаю вот что: ' + p.text] : []);
   }
 
   /* ---------- проверка: решаем карточку как ребёнок ---------- */

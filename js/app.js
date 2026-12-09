@@ -17,6 +17,8 @@
     return {kids: F.kids.slice(0, F.n).map(function (k) { return {name: clean(k.name), band: k.band}; }), interests: F.interests, pet: clean(F.pet), petKind: F.petKind, printer: F.printer, places: F.places, gift: F.gift, gifts: F.gifts, big: F.big,
       first: F.places.indexOf(F.first) >= 0 ? F.first : '', praise: {ids: F.praise.ids, text: ownText()}, seed: S.seed};
   }
+  var FLOOR = ['boot', 'rug'];   // на полу: кошка утащит, малыш потянет в рот
+  function careful() { return !!clean(F.pet) || F.kids.slice(0, F.n).some(function (k) { return k.band === 3; }); }
   function ownText() { var t = clean(F.praise.text, 120); return t && !/[.!?…]$/.test(t) ? t + '.' : t; }
   function set(raw, words) { S.raw = raw; S.words = words; S.quest = Api.fill(raw, words); }
   function seg(name, items, val, cls) {
@@ -31,8 +33,8 @@
   }
   var order = ['form', 'places', 'preview', 'pay', 'result'];
   function shell(back, tab, html) {
-    var n = order.indexOf(S.screen), tr = order.map(function (x, i) { return icon('step', i <= n ? 'on' : ''); }).join('');
-    return '<main class="night main"><div class="wrap"><div class="bar"><button data-go="' + back[0] + '">' + back[1] + '</button>' + (S.example || n < 0 ? '' : '<div class="tracks" role="img" aria-label="Шаг ' + (n + 1) + ' из 5">' + tr + '</div>') + '</div><div class="folder"><div class="tab">' + tab + '</div><div class="paper">' + html + '</div></div></div></main>';
+    var n = order.indexOf(S.screen);
+    return '<main class="night main"><div class="wrap"><div class="bar"><button data-go="' + back[0] + '">' + back[1] + '</button>' + (S.example || n < 0 ? '' : '<div class="stepn">Шаг ' + (n + 1) + ' из ' + order.length + '</div>') + '</div><div class="folder"><div class="tab">' + tab + '</div><div class="paper">' + html + '</div></div></div></main>';
   }
   function kidName(i, label) {
     var k = F.kids[i], twin = F.kids.slice(0, i).some(function (x) { return clean(x.name) && clean(x.name).toLowerCase() === clean(k.name).toLowerCase(); });
@@ -42,7 +44,7 @@
   function freeLetter() {
     var k = F.kids[0], T = THEME.free[k.band], v = function (s) { return s.replace('{n}', clean(k.name)); }, own = ownText();
     var ps = THEME.praise.filter(function (p) { return F.praise.ids.indexOf(p.id) >= 0; });
-    ps = k.band === 3 && ps.length ? ['Я тебя хвалю. Вот за что: ' + ps.map(function (p) { return p.short; }).join(', ') + '!'] : ps.map(function (p) { return p.text; });
+    ps = k.band === 3 && ps.length ? ['Я знаю: ' + ps.map(function (p) { return p.say; }).join(', ').replace(/, ([^,]*)$/, ' и $1') + '. Молодец!'] : ps.map(function (p) { return p.text; });
     var first = F.first || TASKS.starters[0];
     return {band: k.band, hello: v(T.hello), body: T.start.concat(ps.length || own ? ps : T.plain, own ? 'И ещё я знаю вот что: ' + own : [], T.end), lead: T.lead, riddle: P[first]['r' + k.band], place: first};
   }
@@ -61,7 +63,7 @@
       var l = freeLetter();
       return shell(['letter', 'Изменить письмо'], 'Почта Деда Мороза', '<h2>Письмо готово</h2><div style="margin-top:16px">' + View.free(l) + '</div><div class="btns"><button class="btn" data-act="show">Показать ребёнку</button><button class="btn alt" data-act="lpic">Сохранить картинкой</button><button class="btn alt" data-act="lpdf">Сохранить PDF</button></div>' +
         '<section class="adultbox"><h3>Для взрослых</h3><p>Ответ на загадку: <b>' + P[l.place].word.toLowerCase() + '</b>. Положите туда открытку или конфету, и письмо уже станет маленькой игрой.</p><button class="link" data-act="riddle">Поставить другую загадку</button>' +
-        '<h3 style="margin-top:18px">А дальше может быть целый квест</h3><p>С этой загадки начнётся маршрут по вашей квартире: от 5 до 8 карточек, а в конце спрятанный подарок. Анкета займёт примерно 3 минуты, принтер не нужен.</p><p><b>' + rub(PR.one) + ' для одного ребёнка, ' + rub(PR.team) + ' для двоих и больше.</b> Первые две карточки покажем бесплатно.</p><button class="btn wide" data-act="continue">Продолжить квест</button></section>');
+        '<h3 style="margin-top:18px">А дальше может быть целый квест</h3><p>С этой загадки начнётся маршрут по вашему дому: от 5 до 8 карточек, а в конце спрятанный подарок. Анкета займёт примерно 3 минуты, принтер не нужен.</p><p><b>' + rub(PR.one) + ' для одного ребёнка, ' + rub(PR.team) + ' для двоих и больше.</b> Первые две карточки покажем бесплатно.</p><button class="btn wide" data-act="continue">Собрать квест с этой загадкой</button></section>');
     },
     form: function () {
       var pet = clean(F.pet);
@@ -78,12 +80,13 @@
       var n = F.places.length, M = F.len, spot = function (p, on, off, kind) {
         return '<button type="button" class="spot" id="' + kind + '-' + p.id + '" data-' + kind + '="' + p.id + '" aria-pressed="' + on + '"' + (off ? ' disabled' : '') + '>' + icon(p.id) + p.name + (on ? '<span class="mark">' + icon('check') + '</span>' : '') + '</button>';
       };
-      return shell(['form', 'Назад к анкете'], 'Карта квартиры', '<h2>Где прячем карточки?</h2><p>Отмечайте только то, что у вас есть. Порядок подберём сами. Плиты, окон, балкона, аптечки и всего высокого в списке нет.</p>' +
-        '<fieldset style="margin-top:14px"><legend>Сколько карточек</legend>' + seg('len', [5, 6, 7, 8].map(function (x) { return [x, x]; }), M, 'nums') + '<p class="small" style="margin-top:8px">5–6 лучше для малышей, маленькой квартиры и усталого вечера. Лишнее можно убрать и потом.</p></fieldset>' +
+      return shell(['form', 'Назад к анкете'], 'Карта дома', '<h2>Где прячем карточки?</h2><p>Отмечайте только то, что у вас есть. Порядок подберём сами. Плиты, окон, балкона, аптечки и всего высокого в списке нет.</p>' +
+        '<fieldset style="margin-top:14px"><legend>Сколько карточек</legend>' + seg('len', [5, 6, 7, 8].map(function (x) { return [x, x]; }), M, 'nums') + '<p class="small" style="margin-top:8px">5–6 лучше для малышей, небольшого дома и усталого вечера. Лишнее можно убрать и потом.</p></fieldset>' +
         '<div class="count"><span aria-live="polite">Выбрано ' + n + ' из ' + M + '</span><button class="link" data-act="auto">' + (n === M ? 'Сбросить' : 'Выбрать за меня') + '</button></div>' +
-        '<div class="spots">' + PLACES.map(function (p) { var on = F.places.indexOf(p.id) >= 0; return spot(p, on, !on && (n >= M || F.gift === p.id), 'spot'); }).join('') + '</div>' +
+        (careful() ? '<p class="small">Дома ' + (clean(F.pet) ? 'питомец' : 'малыш') + ', поэтому ботинок и коврик убрали: на полу карточку утащат или погрызут.</p>' : '') +
+        '<div class="spots">' + PLACES.filter(function (p) { return !careful() || FLOOR.indexOf(p.id) < 0 || F.places.indexOf(p.id) >= 0; }).map(function (p) { var on = F.places.indexOf(p.id) >= 0; return spot(p, on, !on && (n >= M || F.gift === p.id), 'spot'); }).join('') + '</div>' +
         (F.first ? '<p class="hintline">' + (F.places.indexOf(F.first) >= 0 ? 'Первой будет загадка из вашего письма: ' + P[F.first].word.toLowerCase() + '.' : 'Загадка из письма вела сюда: ' + P[F.first].word.toLowerCase() + '. Вы убрали это место, поэтому в квесте будет новое письмо.') + '</p>' : '') +
-        (S.auto ? '<p class="hintline">Проверьте: всё отмеченное у вас есть и ребёнок достаёт это с пола?</p>' : '') +
+        (S.auto ? '<p class="hintline">Проверьте, что всё отмеченное у вас есть и ребёнок дотянется до этого сам.</p>' : '') +
         err(n !== M, 'Нужно ещё мест: ' + (M - n) + '.') + (S.tried && n < M && n >= TASKS.minCards ? '<button class="btn alt wide" data-act="shorter">Больше мест нет, сделать квест на ' + n + '</button>' : S.tried && n < TASKS.minCards ? '<p class="small">Меньше ' + TASKS.minCards + ' мест не получится: квест кончится, не начавшись.</p>' : '') +
         '<fieldset><legend>А где спрячем подарок? <span>отдельное место, без карточки</span></legend><div class="spots">' + PLACES.filter(function (p) { return p.gift; }).map(function (p) { return spot(p, F.gift === p.id, F.places.indexOf(p.id) >= 0, 'gift'); }).join('') + '</div>' + err(!F.gift, 'Выберите место для подарка. Если нужное занято карточкой, снимите с него отметку выше.') +
         '<p class="lab" style="margin-top:18px">Подарок помещается в тайник?</p>' + seg('big', [['0', 'Да'], ['1', 'Нет: большой, хрупкий или живой']], F.big ? '1' : '0') +
@@ -110,12 +113,13 @@
       if (t === 'print') { var sh = View.sheets(q); b = '<p>Листов A4: ' + sh.length + '. Чёрно-белой печати достаточно.' + (q.kids.length < 3 ? ' Карточки разрежьте по пунктиру.' : ' Карточка занимает целый лист, чтобы всем хватило места.') + '</p><p class="small">Комплект ' + q.id + '. Этот номер напечатан на шпаргалке: так видно, что листы и телефон от одного квеста.</p><p><button class="btn wide" data-act="pdf">Скачать PDF</button></p>' + (inClaude ? '' : '<p><button class="btn alt wide" data-act="print">Напечатать сразу</button></p>') + '<div class="sheets">' + sh.map(function (s) { return '<div class="pw">' + s + '</div>'; }).join('') + '</div>'; }
       if (t === 'copy') b = '<p>Перепишите крупно, печатными буквами. Одна бумажка на одну карточку.</p><p><button class="btn alt wide" data-act="copy">Скопировать всё</button></p><div class="stack"><div class="copyc"><h3>Письмо</h3>' + esc(letterText(q)) + '</div>' + q.cards.map(function (c) { return '<div class="copyc"><h3>№ ' + c.n + '</h3><div class="g">' + esc(View.text(c, q)) + '</div></div>'; }).join('') + '</div>';
       return shell(['home', 'На главную'], q.team ? 'Дело команды' : 'Дело: ' + esc(q.kids[0].name), (S.example ? '<div class="ribbon">Готовый пример: ' + esc(S.example) + '</div>' : '') +
-        (S.done ? '<div class="donebox"><h2>Подарок найден!</h2><p>Если игра удалась, порадуйте знакомых с детьми.</p><button class="btn wide" data-act="friends">Сделать квест для друзей</button><button class="link" data-act="link">Скопировать ссылку на сайт</button><button class="link" data-go="feedback">Рассказать, как прошло</button></div>' : '<h2>' + (S.example ? 'Так выглядит весь квест' : 'Проверьте маршрут и играйте') + '</h2>') +
-        '<p style="margin-top:16px"><button class="btn ' + (S.done ? 'alt ' : '') + 'wide" data-act="play">' + (S.start > 0 ? 'Продолжить игру с карточки № ' + S.start : S.done ? 'Сыграть ещё раз' : 'Передать телефон ребёнку') + '</button></p><p class="small">В игре ребёнок не видит ответы, цену и место подарка. Выйти может взрослый: удерживайте кнопку «Взрослым».</p>' +
+        (S.done ? '<div class="donebox"><h2>Подарок найден!</h2><p>Если игра удалась, порадуйте знакомых с детьми.</p><button class="btn wide" data-act="friends">Собрать квест для других детей</button><button class="link" data-act="link">Скопировать ссылку на сайт</button><button class="link" data-go="feedback">Рассказать, как прошло</button></div>' : '<h2>' + (S.example ? 'Так выглядит весь квест' : 'Проверьте маршрут и играйте') + '</h2>') +
+        (!S.example && !S.done && !(S.start > 0) ? '<p style="margin-top:12px">Сначала разложите карточки по списку «Что сделать до игры» ниже, это минут 10. Потом начинайте.</p>' : '') +
+        '<p style="margin-top:16px"><button class="btn ' + (S.done ? 'alt ' : '') + 'wide" data-act="play">' + (S.start > 0 ? 'Продолжить игру с карточки № ' + S.start : S.done ? 'Сыграть ещё раз' : S.example ? 'Попробовать как ребёнок' : 'Всё разложено, отдать телефон ребёнку') + '</button></p><p class="small">В игре ребёнок не видит ответы, цену и место подарка. Выйти может взрослый: удерживайте кнопку «Взрослым».</p>' +
         '<div class="tabs" role="group" aria-label="Части квеста">' + tabs.map(function (x) { return '<button data-tab="' + x[0] + '" aria-pressed="' + (t === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + b +
         (S.example ? '<div class="go"><button class="btn wide" data-act="new">Собрать свой квест</button></div>' :
-          '<div class="go"><h3>Квест сохранён на этом устройстве</h3><p class="small" style="margin-top:6px">' + (inClaude ? 'В этом просмотре он переживёт обновление страницы. Работа без интернета включится на своём сайте.' : 'Откроется после обновления страницы и без интернета.') + ' Через ' + DAYS + ' дней удалится сам.</p><button class="btn alt wide" data-act="forget">' + (S.arm === 'forget' ? 'Точно удалить? Нажмите ещё раз' : 'Удалить анкету и квест') + '</button>' +
-          '<button class="link" data-act="move">' + (S.arm === 'move' ? 'Точно? Маршрут соберётся заново, напечатанное не подойдёт. Нажмите ещё раз' : 'Поменять места или анкету') + '</button></div>'));
+          '<div class="go"><h3>Квест сохранён на этом устройстве</h3><p class="small" style="margin-top:6px">' + (inClaude ? 'В этом просмотре он переживёт обновление страницы. Работа без интернета включится на своём сайте.' : 'Откроется после обновления страницы и без интернета.') + ' Хранится в этом браузере до 15 января. Чтобы играть с другого телефона, сохраните PDF во вкладке «' + (q.printer ? 'Печать' : 'Карточки') + '».</p><button class="btn alt wide" data-act="move">' + (S.arm === 'move' ? 'Точно? Маршрут соберётся заново, напечатанное не подойдёт. Нажмите ещё раз' : 'Поменять места или анкету') + '</button>' +
+          '<button class="link" data-act="forget">' + (S.arm === 'forget' ? 'Точно удалить? Нажмите ещё раз' : 'Удалить анкету и квест') + '</button></div>'));
     },
     feedback: function () {
       var f = S.fb, rates = [['good', 'Понравилось'], ['ok', 'Нормально'], ['bad', 'Не очень']], tg = CONFIG.feedback, remote = !!CONFIG.api;
@@ -123,20 +127,20 @@
         (!remote && tg ? '<p><a class="btn wide" href="https://t.me/' + esc(tg) + '" target="_blank" rel="noopener">Открыть чат в Telegram</a></p>' : '') + '<p><button class="btn alt wide" data-go="' + S.fbFrom + '">' + (S.fbFrom === 'result' ? 'Вернуться к квесту' : 'На главную') + '</button></p>');
       return shell([S.fbFrom, 'Назад'], 'Обратная связь', '<h2>Как вам квест?</h2><p>Расскажите, что получилось, где ребёнок застрял, чего не хватило. Так мы сделаем следующий квест лучше. Можно коротко.</p>' +
         '<fieldset><legend class="lab">Общее впечатление</legend>' + seg('fbRate', rates, f.rate) + '</fieldset>' +
-        '<label class="lab" for="fbage">Сколько лет детям <span class="small">(необязательно)</span></label><input type="text" id="fbage" maxlength="40" inputmode="text" placeholder="например, 5 и 8" value="' + esc(f.age) + '">' +
+        '<label class="lab" for="fbage">Сколько лет детям <span>по желанию</span></label><input type="text" id="fbage" maxlength="40" inputmode="text" placeholder="например, 5 и 8" value="' + esc(f.age) + '">' +
         '<label class="lab" for="fbtext">Что понравилось и что пошло не так</label><textarea id="fbtext" rows="5" maxlength="2000" placeholder="Застряли на карточке № 4: не поняли шифр">' + esc(f.text) + '</textarea>' +
-        '<label class="lab" for="fbcontact">Как вам ответить <span class="small">(необязательно)</span></label><input type="text" id="fbcontact" maxlength="120" placeholder="Telegram или почта" value="' + esc(f.contact) + '">' +
+        (remote ? '<label class="lab" for="fbcontact">Как вам ответить <span>по желанию</span></label><input type="text" id="fbcontact" maxlength="120" placeholder="Telegram или почта" value="' + esc(f.contact) + '">' : '') +
         err(!f.rate && !f.text.trim(), 'Выберите оценку или напишите пару слов.') +
         '<p class="small">Имя ребёнка писать не нужно.</p><div class="go"><button class="btn wide" data-act="fbsend">' + (remote ? 'Отправить' : 'Отправить в Telegram') + '</button>' + (remote ? '' : '<p class="small" style="margin-top:10px">Откроется чат, текст скопируется сам: останется вставить и отправить.</p>') + '</div>');
     },
     companies: function () {
       var sum = PR.code * PR.pack;
-      return shell(['home', 'На главную'], 'Для компаний', '<h2>Новогодние квесты для детей сотрудников и гостей</h2><p>' + PR.pack + ' одноразовых кодов. Каждый открывает один персональный квест по своей квартире: дети от 3 до 12 лет, команда до четырёх человек, с принтером или без.</p>' +
+      return shell(['home', 'На главную'], 'Для компаний', '<h2>Новогодние квесты для детей сотрудников и гостей</h2><p>' + PR.pack + ' одноразовых кодов. Каждый открывает один персональный квест у себя дома: дети от 3 до 12 лет, команда до четырёх человек, с принтером или без.</p>' +
         '<div class="sum">' + rub(sum) + '</div><p>' + PR.pack + ' кодов по ' + rub(PR.code) + '. В розницу такой квест стоит ' + rub(PR.one) + ' для одного ребёнка и ' + rub(PR.team) + ' для команды.</p>' +
         '<h3 style="margin-top:26px">Как это проходит</h3><ol class="prep"><li>Вы получаете список кодов и раздаёте их удобным способом.</li><li>Родитель заходит на сайт, заполняет анкету и вводит код вместо оплаты.</li><li>Квест собирается сразу. На подготовку дома закладывайте 10–15 минут.</li></ol>' +
-        '<h3 style="margin-top:22px">Данные детей к вам не попадают</h3><p>Анкету заполняет родитель. Имя ребёнка остаётся на его телефоне. Вам можно сказать только одно: сколько кодов из пакета использовано.</p>' +
+        '<h3 style="margin-top:22px">Данные детей к вам не попадают</h3><p>Анкету заполняет родитель, имя ребёнка хранится только на телефоне родителя. Вы узнаете лишь одно: сколько кодов из пакета уже использовано.</p>' +
         '<h3 style="margin-top:22px">Кому подойдёт</h3><p>Небольшой компании вместо ещё одного сладкого набора. Детскому центру или частному саду, чтобы праздник продолжился дома.</p>' +
-        '<p style="margin-top:20px"><button class="btn wide" data-act="example">Посмотреть готовый квест</button></p>' + (CONFIG.contact ? '<p>Заказать или спросить: <b>' + esc(CONFIG.contact) + '</b></p>' : '<div class="demo"><b>Черновик страницы.</b><br>Контакт для заказа появится здесь перед запуском.</div>'));
+        '<p style="margin-top:20px">' + (CONFIG.feedback ? '<a class="btn wide" href="https://t.me/' + esc(CONFIG.feedback) + '" target="_blank" rel="noopener">Заказать коды в Telegram</a>' : '') + '</p>' + (CONFIG.contact ? '<p>Или напишите: <b>' + esc(CONFIG.contact) + '</b></p>' : '') + '<p><button class="btn alt wide" data-act="example">Посмотреть готовый квест</button></p>');
     }
   };
   function letterText(q) { var l = q.letter; return l.hello + '\n' + l.body.join('\n') + '\n\n' + l.rules.map(function (r) { return '• ' + r; }).join('\n') + '\n\n' + l.lead + '\n' + View.text(q.steps[0], q); }
@@ -145,6 +149,10 @@
   var timer = 0, hold = 0;
   function gateBtn() { return '<button class="gate" data-gate aria-label="Взрослым: удерживайте две секунды"><span>Взрослым: удерживайте</span></button>'; }
   function openStep(i) { S.play = i; S.hint = S.answer = S.gate = false; S.opened = Date.now(); if (S.quest && i >= S.quest.steps.length && !S.example && !S.done) { S.done = true; Api.track('quest_done'); } renderPlay(); }
+  function skipped(s, q) {   // после «Короче» буквы-улики с пропущенных карточек подсказываем сразу
+    var m = []; s.parts.forEach(function (p) { p.task.blocks.forEach(function (b) { if (b.b === 'meta') m = b.items; }); });
+    return m.length ? '<div class="hintbox" role="status">Часть карточек пропустили, поэтому улики подскажем: ' + m.map(function (n) { return '№ ' + n + ' — <b>' + q.steps[n].clue + '</b>'; }).join(', ') + '.</div>' : '';
+  }
   function renderPlay() {
     var box = $('#play'), q = S.quest, i = S.play; clearInterval(timer); save();
     document.body.style.overflow = i === -1 ? '' : 'hidden'; app.inert = i !== -1;
@@ -157,8 +165,8 @@
         '<button class="btn wide" data-act="back">Вернуть телефон ребёнку</button>' + (i > 0 && !end ? '<button class="btn alt wide" data-act="prev">На шаг назад</button>' : '') + (!end && i < N - 1 ? '<button class="btn alt wide" data-act="skip">Короче: сразу последняя карточка</button>' : '') + '<button class="btn alt wide" data-act="stop">Выйти к шпаргалке</button></section></div>';
       return;
     }
-    box.innerHTML = '<div class="wrap"><div class="bar"><div class="tracks" role="img" aria-label="Пройдено ' + i + ' из ' + N + '">' + q.steps.map(function (x, k) { return icon('step', k < i ? 'on' : ''); }).join('') + '</div></div><div class="stack">' +
-      (end ? View.diplomas(q).join('') : i ? View.card(s, q) : View.letter(q)) + '</div>' + (S.hint && !end ? '<div class="hintbox" role="status">' + (s.last ? View.giftHint(s.to) : s.hint) + '</div>' : '') +
+    box.innerHTML = '<div class="wrap"><div class="stack">' +
+      (end ? View.diplomas(q).join('') : i ? View.card(s, q) : View.letter(q)) + '</div>' + (S.skipped && !end && s.last ? skipped(s, q) : '') + (S.hint && !end ? '<div class="hintbox" role="status">' + (s.last ? View.giftHint(s.to) : s.hint) + '</div>' : '') +
       '<div class="acts">' + (end ? '' : '<button class="btn" data-act="next">' + (s.last ? 'Тайник найден!' : 'Есть карточка № ' + (i + 1)) + '</button>' + (S.hint ? '' : '<button class="btn alt" id="hintbtn" data-act="hint">Подсказка</button>')) + gateBtn() + '</div></div>';
     if (!end && !S.hint) { tick(); timer = setInterval(tick, 500); }
   }
@@ -173,7 +181,8 @@
 
   /* ---------- хранение: готовый квест целиком, чтобы обновление сайта не изменило напечатанное ---------- */
   function box(kind, v) { try { var b = kind === 'tab' ? sessionStorage : localStorage, k = KEY + '-' + kind; if (v === undefined) return JSON.parse(b.getItem(k)); if (v === null) b.removeItem(k); else b.setItem(k, JSON.stringify(v)); return true; } catch (e) { return null; } }
-  function kept() { var s = box('quest'); if (s && (Date.now() - s.at > DAYS * 864e5 || !s.raw || s.raw.version !== TASKS.version)) { box('quest', null); return null; } return s; }
+  function keepUntil(at) { var d = new Date(at), y = d.getFullYear() + (d.getMonth() >= 6 ? 1 : 0); return Math.max(at + DAYS * 864e5, new Date(y, 0, 16).getTime()); }   // новогодний квест живёт до 15 января
+  function kept() { var s = box('quest'); if (s && (Date.now() > keepUntil(s.at) || !s.raw || s.raw.version !== TASKS.version)) { box('quest', null); return null; } return s; }
   function save() { if (S.example || !S.token || !S.raw) return true; var o = kept(); return box('quest', {at: o && o.seed === S.seed ? o.at : Date.now(), form: F, seed: S.seed, raw: S.raw, words: S.words, token: S.token, play: S.play > -2 ? S.play : -1, start: S.start, opened: S.opened, done: S.done}); }
   function draft() { if (S.example) return; box('tab', {form: F, screen: ['letter', 'ready', 'form', 'places'].indexOf(S.screen) >= 0 ? S.screen : ''}); }
   function resume(s) { F = s.form; S.seed = s.seed; S.token = s.token; S.done = s.done; S.start = s.start || 0; S.example = ''; S.tab = 'cheat'; set(s.raw, s.words); S.screen = 'result'; render(); if (s.play >= 0) { S.play = s.play; S.opened = s.opened || Date.now(); S.hint = S.answer = S.gate = false; renderPlay(); } }
@@ -200,7 +209,7 @@
       letter: View.free({band: 7, hello: 'Здравствуй, Миша!', body: [lt.start[0], THEME.praise[5].text, 'И ещё я знаю вот что: ты сам научился кататься на коньках.'], lead: lt.lead, riddle: P.pillow.r7, place: 'pillow'}),
       places: '<div class="pt">Где прячем карточки?</div><p class="pp">Отмечайте только то, что есть дома.</p><div class="count"><span>Выбрано 6 из 8</span></div><div class="spots">' + spots.map(function (id) { var x = on.indexOf(id) >= 0; return '<div class="spot" aria-pressed="' + x + '">' + icon(id) + P[id].name + (x ? '<span class="mark">' + icon('check') + '</span>' : '') + '</div>'; }).join('') + '</div>',
       card: '<div class="stack2">' + View.card(q.cards[3], q) + View.card(q.cards[4], q) + '</div>',
-      play: '<div class="tracks">' + q.steps.map(function (x, k) { return icon('step', k < 2 ? 'on' : ''); }).join('') + '</div>' + View.card(q.cards[1], q) + '<div class="acts"><span class="btn">Есть карточка № 3</span><span class="btn alt dis">Подсказка через 42 с</span><span class="gate"><span>Взрослым: удерживайте</span></span></div>',
+      play: View.card(q.cards[1], q) + '<div class="acts"><span class="btn">Есть карточка № 3</span><span class="btn alt dis">Подсказка через 42 с</span><span class="gate"><span>Взрослым: удерживайте</span></span></div>',
       cheat: '<div class="pt">Шпаргалка</div><div class="cok">' + icon('check') + 'Маршрут проверен</div>' + q.steps.slice(1, 5).map(function (s) { return '<div class="crow"><b class="n">' + s.n + '</b><span><b>' + esc(P[s.from].name) + '</b><br><small>' + esc(P[s.from].hide) + '</small></span><span>Ответ: <b>' + P[s.to].word.toLowerCase() + '</b></span><span class="ed"><span>Заменить задание</span><span>Убрать</span></span></div>'; }).join(''),
       diploma: View.diplomas(q)[0]
     };
@@ -272,7 +281,7 @@
     },
     auto: function () {
       if (F.places.length === F.len) { F.places = []; S.auto = false; } else {
-        var pool = ['pillow', 'books', 'fridge', 'table', 'boot', 'sofa', 'jacket', 'mirror', 'door', 'cup', 'chair', 'toys'].filter(function (x) { return x !== F.gift && F.places.indexOf(x) < 0; });
+        var pool = ['pillow', 'books', 'fridge', 'table', 'boot', 'sofa', 'jacket', 'mirror', 'door', 'cup', 'chair', 'toys', 'closet', 'plaid'].filter(function (x) { return x !== F.gift && F.places.indexOf(x) < 0 && !(careful() && FLOOR.indexOf(x) >= 0); });
         F.places = F.places.concat(pool.slice(0, F.len - F.places.length)); S.auto = true; if (!F.gift) F.gift = ['closet', 'bed', 'suitcase', 'tree'].filter(function (x) { return F.places.indexOf(x) < 0; })[0] || '';
       } draft(); render();
     },
@@ -292,7 +301,7 @@
     friends: function () { F = blank(); S.example = ''; S.done = false; go('letter'); },
     link: function () { copy(location.origin + location.pathname, 'Ссылка скопирована. В ней нет имени и анкеты.'); },
     play: function () { var i = S.start; S.start = 0; openStep(i); },
-    next: function () { openStep(S.play + 1); }, prev: function () { openStep(S.play - 1); }, skip: function () { openStep(S.quest.steps.length - 1); },
+    next: function () { openStep(S.play + 1); }, prev: function () { openStep(S.play - 1); }, skip: function () { S.skipped = true; openStep(S.quest.steps.length - 1); },
     back: function () { S.gate = S.answer = false; renderPlay(); },
     hint: function () { S.hint = true; var s = S.quest.steps[S.play]; if (!S.example) Api.track('hint_' + s.type); renderPlay(); $('#play').scrollTop = 1e6; },
     answer: function () { S.answer = true; var s = S.quest.steps[S.play]; if (!S.example) Api.track('answer_' + s.type); renderPlay(); },
