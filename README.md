@@ -7,6 +7,7 @@
 
     DEMO=1 node server/server.mjs                         # проверка, демо-оплата включена
     PORT=8080 CONTACT="почта" node server/server.mjs      # без демо-оплаты, вход только по кодам
+    node server/codes.mjs feedback                        # прочитать отзывы с сайта
 
 Снаружи обязательно HTTPS: без него не работают игра без интернета и копирование. Если сайт стоит за nginx или другим прокси, добавьте `TRUST_PROXY=1`. Базу `server/data.sqlite` сохраняйте в резервную копию.
 
