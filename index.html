@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Секретный агент Деда Мороза</title>
-<meta name="claude:search" content="Бесплатное письмо от Деда Мороза и домашний квест на русском, для 1–4 детей от 3 до 12 лет: родитель заполняет анкету, выбирает 5 или 8 мест в квартире и место подарка, получает письмо, карточки с загадками, дипломы, шпаргалку, PDF для печати A4 и режим игры с телефона. Оплата показана как демо. Зимнее секретное агентство: папки, штампы, снегирь. Поиск подарка, домашний квест по запискам.">
-<meta name="description" content="Бесплатное письмо от Деда Мороза с именем ребёнка и персональный квест по вашей квартире. Без принтера и регистрации.">
+<meta name="claude:search" content="Бесплатное письмо от Деда Мороза и домашний квест на русском, для 1–4 детей от 3 до 12 лет: родитель заполняет анкету, выбирает 5 или 8 мест дома и место подарка, получает письмо, карточки с загадками, дипломы, шпаргалку, PDF для печати A4 и режим игры с телефона. Оплата показана как демо. Зимнее секретное агентство: папки, штампы, снегирь. Поиск подарка, домашний квест по запискам.">
+<meta name="description" content="Бесплатное письмо от Деда Мороза с именем ребёнка и персональный квест у вас дома. Без принтера и регистрации.">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
@@ -22,8 +22,8 @@
   <div class="hgrid wrapw">
     <div>
       <p class="brand">Секретный агент Деда Мороза</p>
-      <h1>Квест по вашей квартире за 3 минуты, без принтера</h1>
-      <p class="lead">Ребёнок получает письмо от Деда Мороза, решает загадки, ходит от места к месту и сам находит подарок. Для детей от 3 до 12 лет.</p>
+      <h1>Новогодний квест у вас дома</h1>
+      <p class="lead">Ребёнок получает письмо от Деда Мороза, решает загадки, ходит от места к месту и сам находит подарок. Для детей от 3 до 12 лет. Анкета займёт 3 минуты, играть можно с телефона или с распечатки.</p>
       <div class="cta"><button class="btn" data-act="letters">Написать письмо бесплатно</button><button class="btn alt" data-act="new"><span>Собрать квест за <span data-price="one">490 ₽</span></span></button></div>
       <button class="btn alt" id="resume" data-act="resume" style="margin-top:12px" hidden>Открыть сохранённый квест</button>
       <p class="price">Для двоих и больше <span data-price="team">690 ₽</span>. Письмо и первые две карточки бесплатно.</p>
@@ -40,7 +40,7 @@
     <div class="onbnav"><button class="navb" data-onb="-1" aria-label="Предыдущий шаг"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="onbn" aria-live="polite">1 из 6</span><button class="navb" data-onb="1" aria-label="Следующий шаг"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
   <div class="slides" id="slides" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Как это работает">
     <article class="slide s0" aria-label="Шаг 1 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="letter"></div></div></div><div class="stxt"><span class="sn">1</span><h3>Письмо с именем ребёнка. Бесплатно</h3><p>Дед Мороз хвалит за то, что выберете вы: помогает дома, не сдаётся, многому научился. Письмо можно показать с телефона или сохранить картинкой.</p></div></article>
-    <article class="slide s1" aria-label="Шаг 2 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="places"></div></div></div><div class="stxt"><span class="sn">2</span><h3>Загадки ведут по вашей квартире</h3><p>Отметьте от 5 до 8 мест, которые есть дома. Порядок мы подберём сами. Плиты, окон, лекарств и всего высокого в списке нет.</p></div></article>
+    <article class="slide s1" aria-label="Шаг 2 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="places"></div></div></div><div class="stxt"><span class="sn">2</span><h3>Загадки ведут по вашему дому</h3><p>Отметьте от 5 до 8 мест, которые есть дома. Порядок мы подберём сами. Плиты, окон, лекарств и всего высокого в списке нет.</p></div></article>
     <article class="slide s2" aria-label="Шаг 3 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="card"></div></div></div><div class="stxt"><span class="sn">3</span><h3>Задания по возрасту</h3><p>Малышам 3–4 лет картинки и движение, школьникам шифры и логика. Играть можно одному или командой до четырёх: каждому своя часть, ответ общий.</p></div></article>
     <article class="slide s0" aria-label="Шаг 4 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="play"></div></div></div><div class="stxt"><span class="sn">4</span><h3>Телефон можно отдать ребёнку</h3><p>На его экране нет ответов, цены и места подарка. Подсказка появляется через минуту, а выйти к шпаргалке может только взрослый.</p></div></article>
     <article class="slide s1" aria-label="Шаг 5 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="cheat"></div></div></div><div class="stxt"><span class="sn">5</span><h3>У вас шпаргалка на всё</h3><p>Куда положить каждую карточку, ответы и запасные подсказки. Задание не подошло, меняете его одной кнопкой, маршрут проверяется заново.</p></div></article>
