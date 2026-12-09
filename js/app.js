@@ -294,6 +294,7 @@
 
   var old = kept(), d = box('tab');
   if (location.hash === '#companies') S.screen = 'companies';
+  else if (location.hash === '#example') { render(); return example('misha'); }
   else if (old && old.play >= 0) return resume(old);         // посреди игры ребёнок сразу попадает на свою карточку, а не к ответам
   else if (d && d.screen) { F = d.form; S.screen = d.screen; }
   render();
