@@ -123,15 +123,15 @@
     },
     feedback: function () {
       var f = S.fb, rates = [['good', 'Понравилось'], ['ok', 'Нормально'], ['bad', 'Не очень']], tg = CONFIG.feedback, remote = !!CONFIG.api;
-      if (S.fbSent) return shell([S.fbFrom, 'Назад'], 'Обратная связь', '<h2>Спасибо!</h2><p>' + (remote ? 'Отзыв получен. Мы читаем каждый.' : 'Если чат не открылся, напишите в Telegram: <b>@' + esc(tg) + '</b>. Текст уже скопирован, его можно просто вставить.') + '</p>' +
-        (!remote && tg ? '<p><a class="btn wide" href="https://t.me/' + esc(tg) + '" target="_blank" rel="noopener">Открыть чат в Telegram</a></p>' : '') + '<p><button class="btn alt wide" data-go="' + S.fbFrom + '">' + (S.fbFrom === 'result' ? 'Вернуться к квесту' : 'На главную') + '</button></p>');
+      if (S.fbSent) return shell([S.fbFrom, 'Назад'], 'Обратная связь', '<h2>Спасибо!</h2><p>' + (remote ? 'Отзыв получен. Мы читаем каждый.' : 'В канале поддержки нажмите «Написать» и вставьте текст, он уже скопирован. Если Telegram не открылся, найдите там <b>@' + esc(tg) + '</b>.') + '</p>' +
+        (!remote && tg ? '<p><a class="btn wide" href="https://t.me/' + esc(tg) + '" target="_blank" rel="noopener">Открыть канал поддержки</a></p>' : '') + '<p><button class="btn alt wide" data-go="' + S.fbFrom + '">' + (S.fbFrom === 'result' ? 'Вернуться к квесту' : 'На главную') + '</button></p>');
       return shell([S.fbFrom, 'Назад'], 'Обратная связь', '<h2>Как вам квест?</h2><p>Расскажите, что получилось, где ребёнок застрял, чего не хватило. Так мы сделаем следующий квест лучше. Можно коротко.</p>' +
         '<fieldset><legend class="lab">Общее впечатление</legend>' + seg('fbRate', rates, f.rate) + '</fieldset>' +
         '<label class="lab" for="fbage">Сколько лет детям <span>по желанию</span></label><input type="text" id="fbage" maxlength="40" inputmode="text" placeholder="например, 5 и 8" value="' + esc(f.age) + '">' +
         '<label class="lab" for="fbtext">Что понравилось и что пошло не так</label><textarea id="fbtext" rows="5" maxlength="2000" placeholder="Застряли на карточке № 4: не поняли шифр">' + esc(f.text) + '</textarea>' +
         (remote ? '<label class="lab" for="fbcontact">Как вам ответить <span>по желанию</span></label><input type="text" id="fbcontact" maxlength="120" placeholder="Telegram или почта" value="' + esc(f.contact) + '">' : '') +
         err(!f.rate && !f.text.trim(), 'Выберите оценку или напишите пару слов.') +
-        '<p class="small">Имя ребёнка писать не нужно.</p><div class="go"><button class="btn wide" data-act="fbsend">' + (remote ? 'Отправить' : 'Отправить в Telegram') + '</button>' + (remote ? '' : '<p class="small" style="margin-top:10px">Откроется чат, текст скопируется сам: останется вставить и отправить.</p>') + '</div>');
+        '<p class="small">Имя ребёнка писать не нужно.</p><div class="go"><button class="btn wide" data-act="fbsend">' + (remote ? 'Отправить' : 'Отправить в Telegram') + '</button>' + (remote ? '' : '<p class="small" style="margin-top:10px">Откроется канал поддержки в Telegram. Нажмите «Написать» и вставьте текст, он уже скопирован.</p>') + '</div>');
     },
     companies: function () {
       var sum = PR.code * PR.pack;
