@@ -28,7 +28,7 @@ After=network.target
 [Service]
 User=kvest
 WorkingDirectory=/opt/kvest
-Environment=PORT=8080 DB=/var/lib/kvest/data.sqlite TRUST_PROXY=1 NODE_NO_WARNINGS=1 CONTACT=$CONTACT FEEDBACK_TG=dazzzzie
+Environment=PORT=8080 DB=/var/lib/kvest/data.sqlite TRUST_PROXY=1 NODE_NO_WARNINGS=1 CONTACT=$CONTACT FEEDBACK_TG=kvest_moroz_help
 # Демо-оплата: раскомментируйте только для проверки, не для продаж
 # Environment=DEMO=1
 ExecStart=/usr/bin/node server/server.mjs
