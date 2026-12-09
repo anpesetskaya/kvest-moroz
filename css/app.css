@@ -172,8 +172,8 @@ ol.prep{padding-left:1.4em;margin:10px 0}ol.prep li{margin:6px 0}
 .cap path{stroke-width:2.5;vector-effect:non-scaling-stroke}
 .chead{display:flex;align-items:center;gap:12px;padding:24px 14px 6px}
 .chead .num{font-family:Dela;font-size:34px;line-height:1;white-space:nowrap}
-.chead .t{font-weight:700;font-size:19px;line-height:1.15;flex:1}
-.route{display:flex;align-items:center;gap:10px;margin:8px 14px 0;font-weight:600;font-size:13px;line-height:1.1;white-space:nowrap}
+.chead .t{font-family:Dela;font-weight:400;font-size:21px;line-height:1.1;flex:1}
+.route{display:flex;align-items:center;gap:10px;margin:8px 14px 0;font-weight:500;font-size:13px;line-height:1.1;white-space:nowrap;color:#4a6470}
 .route .prog{display:block;flex:1;height:10px;min-height:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;max-width:280px}.route .prog i{display:block;height:100%;background:var(--red)}
 .stamp{font-family:Dela;font-size:13px;line-height:1.1;color:var(--red);border:2.5px solid var(--red);border-radius:6px;padding:6px 8px;transform:rotate(-5deg);text-align:center;max-width:118px}
 .cbody{padding:6px 16px 14px;position:relative}
@@ -297,3 +297,7 @@ td:first-child .ic{font-size:24px}
 
 .sheet>.card .route{font-size:15px;margin:10px 22px 0}.sheet>.card .route .prog{height:12px}
 .sheet>.card .chead .t{font-size:24px}.sx .chead .t{font-size:15px}
+:is(input,textarea,fieldset,.seg)+.lab{margin-top:20px}
+.stepn{color:#fff;font-weight:600;font-size:15px;opacity:.85}
+.chead .t{min-width:0;hyphens:auto;overflow-wrap:break-word}.chead .stamp{flex:none}
+a.btn{text-decoration:none}a.btn.wide{display:flex}
