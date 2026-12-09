@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Секретный агент Деда Мороза</title>
+<meta name="claude:search" content="Бесплатное письмо от Деда Мороза и домашний квест на русском, для 1–4 детей от 3 до 12 лет: родитель заполняет анкету, выбирает 5 или 8 мест в квартире и место подарка, получает письмо, карточки с загадками, дипломы, шпаргалку, PDF для печати A4 и режим игры с телефона. Оплата показана как демо. Зимнее секретное агентство: папки, штампы, снегирь. Поиск подарка, домашний квест по запискам.">
+<meta name="description" content="Бесплатное письмо от Деда Мороза с именем ребёнка и персональный квест по вашей квартире. Без принтера и регистрации.">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="play" role="dialog" aria-label="Игра с телефона" hidden></div>
+<div id="print"></div>
+
+<template id="home">
+<main>
+<section class="hero">
+  <svg class="scene" viewBox="0 500 1200 300" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#2a8499" d="M0 610Q200 520 420 600T820 570t380 50v180H0z"/>
+    <g fill="#0c4150"><path d="M70 640l45-110 45 110zM130 650l34-84 34 84zM1040 630l50-124 50 124zM1110 650l36-90 36 90zM560 620l30-76 30 76z"/></g>
+    <path fill="#a9d8e6" d="M0 690Q260 610 560 680t640-20v140H0z"/><path fill="#fff" d="M0 752Q320 690 640 744t560-14v70H0z"/>
+  </svg>
+  <div class="hgrid">
+    <div>
+      <p class="brand">Секретный агент Деда Мороза</p>
+      <h1>Квест по вашей квартире за 3 минуты, без принтера</h1>
+      <p class="lead">Ребёнок получает письмо от Деда Мороза, решает загадки, ходит от места к месту и сам находит подарок. Для детей от 3 до 12 лет.</p>
+      <div class="cta"><button class="btn" data-act="letters">Написать письмо бесплатно</button><button class="btn alt" data-act="new"><span>Собрать квест за <span data-price="one">490 ₽</span></span></button></div>
+      <button class="btn alt" id="resume" data-act="resume" style="margin-top:12px" hidden>Открыть сохранённый квест</button>
+      <p class="price">Для двоих и больше <span data-price="team">690 ₽</span>. Письмо и первые две карточки бесплатно.</p>
+      <div class="cta"><button class="link" data-act="example">Посмотреть готовый квест</button></div>
+    </div>
+    <div class="folder"><div class="tab">Дело агента Миши</div>
+      <svg class="bird" viewBox="0 0 120 100" role="img" aria-label="Снегирь Семёныч"><path fill="#6f8f9b" d="M80 60l36 22-8 8-34-14z"/><ellipse cx="58" cy="60" rx="36" ry="34" fill="#d0213a"/><path fill="#8fa9b3" d="M58 30q38 2 38 34-4 20-24 26 12-30-14-60z"/><path fill="#10262e" d="M24 46q-2-30 26-32 26 0 28 26-26-6-54 6z"/><path fill="#10262e" d="M70 52q22 4 34 24-22 4-34-24z"/><path fill="#10262e" d="M24 38L10 48l16 6z"/><circle cx="40" cy="34" r="5" fill="#fff"/><circle cx="39" cy="34" r="2.6" fill="#10262e"/><path fill="#0f4c5c" d="M28 18q18-12 44 0l-2 6q-22-8-40 0z"/><path fill="#1b7285" d="M34 15Q38 0 52 2t16 13q-18-6-34 0z"/><path fill="#f5b942" d="M50 5l2 4 4 .4-3 3 1 4-4-2-4 2 1-4-3-3 4-.4z"/><path stroke="#10262e" stroke-width="4" d="M50 92v8M64 92v8"/></svg>
+      <div id="sample"></div><p class="capt">Настоящая карточка из примера: Миша, 7&nbsp;лет.</p>
+    </div>
+  </div>
+</section>
+<section class="snow"><div class="wrap">
+  <h2>Как это работает</h2>
+  <div class="facts" id="facts"></div>
+  <p style="margin-top:30px"><button class="btn" data-act="letters">Написать письмо бесплатно</button></p>
+</div></section>
+<footer><div class="wrap">
+  <p>Это прототип: письма и квесты настоящие, оплата пока демо.</p>
+  <button class="link" data-go="companies">Компаниям, детским центрам и садам</button>
+  <details><summary>Примеры для проверки</summary><button class="link" data-ex="sonya">Один ребёнок, 5 лет, без принтера</button><button class="link" data-ex="lev">Один ребёнок, 8 лет, с принтером</button><button class="link" data-ex="duo">Двое детей, 5 и 9 лет, с принтером</button><button class="link" data-ex="varya">Один ребёнок, 3 года, короткий маршрут</button><button class="link" data-ex="nikita">Один ребёнок, 11 лет</button><button class="link" data-ex="trio">Трое детей, 4, 7 и 11 лет</button><button class="link" data-ex="four">Четверо детей, 4–10 лет, без принтера</button></details>
+</div></footer>
+</main>
+</template>
+
+<script src="config.js"></script>
+<script src="data/places.js"></script>
+<script src="data/tasks.js"></script>
+<script src="data/theme-newyear.js"></script>
+<script src="data/examples.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/art.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/view.js"></script>
+<script src="js/pdf.js"></script>
+<script>
+document.getElementById('home').content.getElementById('facts').innerHTML = [
+ ['books','Готов сразу','Анкета занимает около трёх минут. Ещё 10–15 минут уйдёт, чтобы разложить карточки и спрятать подарок.'],
+ ['sofa','По вашей квартире','Вы отмечаете от пяти до восьми мест, загадки ведут именно к ним. Неподходящее задание меняется одной кнопкой.'],
+ ['cup','Принтер не обязателен','Карточки можно переписать от руки или показать с телефона.'],
+ ['toys','Один или командой до четырёх','Каждому задание по возрасту, а ответ один на всех. Часто старшему нужны числа и буквы младших.']
+].map(function (f) { return '<div>' + icon(f[0]) + '<span><b>' + f[1] + '</b><p>' + f[2] + '</p></span></div>'; }).join('');
+</script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
