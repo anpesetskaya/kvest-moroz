@@ -85,7 +85,7 @@ a.link{display:inline-flex;align-items:center;min-height:44px;color:inherit;font
 .sic{display:flex;gap:3px;align-items:flex-end}.sic i{width:3px;background:#fff;border-radius:1px}.sic i:nth-child(1){height:5px}.sic i:nth-child(2){height:7px}.sic i:nth-child(3){height:9px}
 .sx{width:375px;transform:scale(.64);transform-origin:0 0;padding:52px 12px 20px;color:var(--ink)}
 .sx.light{background:#fff;min-height:790px}.screen.light,.screen.light .sbar{background:#fff;color:var(--ink)}.screen.light .sic i{background:var(--ink)}
-.sx .garland{display:none}.sx .chead{gap:8px;padding-inline:10px}.sx .num{font-size:27px}.sx .stamp{font-size:11.5px;padding:5px 6px;max-width:88px}.sx .cbody{padding-inline:12px}.sx .route,:is(.stack,#play,#sample) .route{font-size:11.5px;gap:5px}.sx .route .prog{width:40px}.sx .scenebox{overflow:hidden;margin:14px -12px -14px}
+.sx .garland{display:none}.sx .chead{gap:8px;padding-inline:10px}.sx .num{font-size:27px}.sx .stamp{font-size:11.5px;padding:5px 6px;max-width:88px}.sx .cbody{padding-inline:12px}.sx .route,:is(.stack,#play,#sample) .route{font-size:12px;gap:8px;margin-inline:10px}.sx .scenebox{overflow:hidden;margin:14px -12px -14px}
 .sx .spots{grid-template-columns:repeat(3,minmax(0,1fr))}.sx .spot{min-height:100px}
 .sx .pt{font:400 30px/1.1 Dela,sans-serif;margin:6px 4px 6px}.sx .pp{margin:0 4px 14px;font-size:17px}
 .sx .count{position:static;padding:0 4px 12px}
@@ -172,9 +172,9 @@ ol.prep{padding-left:1.4em;margin:10px 0}ol.prep li{margin:6px 0}
 .cap path{stroke-width:2.5;vector-effect:non-scaling-stroke}
 .chead{display:flex;align-items:center;gap:12px;padding:24px 14px 6px}
 .chead .num{font-family:Dela;font-size:34px;line-height:1;white-space:nowrap}
-.chead .t{font-weight:700;line-height:1.2;flex:1}
-.route{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:600;font-size:13px;line-height:1.1;white-space:nowrap}
-.route .prog{display:block;width:64px;height:10px;min-height:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;flex:none}.route .prog i{display:block;height:100%;background:var(--red)}
+.chead .t{font-weight:700;font-size:19px;line-height:1.15;flex:1}
+.route{display:flex;align-items:center;gap:10px;margin:8px 14px 0;font-weight:600;font-size:13px;line-height:1.1;white-space:nowrap}
+.route .prog{display:block;flex:1;height:10px;min-height:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;max-width:280px}.route .prog i{display:block;height:100%;background:var(--red)}
 .stamp{font-family:Dela;font-size:13px;line-height:1.1;color:var(--red);border:2.5px solid var(--red);border-radius:6px;padding:6px 8px;transform:rotate(-5deg);text-align:center;max-width:118px}
 .cbody{padding:6px 16px 14px;position:relative}
 .joke{display:flex;gap:12px;align-items:flex-end;margin-bottom:14px}
@@ -294,3 +294,6 @@ td:first-child .ic{font-size:24px}
 #play .acts{display:grid;gap:14px;margin-top:20px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:40;max-width:calc(100% - 32px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.sheet>.card .route{font-size:15px;margin:10px 22px 0}.sheet>.card .route .prog{height:12px}
+.sheet>.card .chead .t{font-size:24px}.sx .chead .t{font-size:15px}
