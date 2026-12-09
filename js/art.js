@@ -10,7 +10,11 @@ var ART = (function () {
       (face === 'yawn' ? '<path d="M30 25q5 4 10 0M60 25q5 4 10 0"/><ellipse class="k" cx="50" cy="32" rx="5" ry="3.5"/><ellipse class="f" cx="50" cy="46" rx="10" ry="9"/>' :
         '<circle class="k" cx="37" cy="27" r="2.6"/><circle class="k" cx="63" cy="27" r="2.6"/><ellipse class="w" cx="50" cy="42" rx="14" ry="10"/><ellipse class="k" cx="50" cy="37" rx="6" ry="4"/><path d="M50 41v4q-4 4-8 1M50 45q4 4 8 1"/>') + scarf;
   }
-  var bearBack = '<ellipse class="w" cx="24" cy="112" rx="14" ry="9"/><ellipse class="w" cx="74" cy="106" rx="14" ry="9"/><path class="w" d="M16 66Q0 74-2 92q8 8 15-2l8-14z"/><circle class="w" cx="28" cy="12" r="10"/><circle class="w" cx="72" cy="12" r="10"/><ellipse class="w" cx="50" cy="32" rx="31" ry="27"/><ellipse class="w" cx="50" cy="82" rx="38" ry="34"/><circle class="w" cx="50" cy="104" r="8"/><path class="r" d="M20 52q30 12 60 0l2 9q-32 13-64 0z"/><path class="w" d="M82 66q16-2 20-20l-11-6q-4 12-14 15z"/>' + at(88, 8, 1, mitten);
+  /* медведь со спины уходит с варежкой: ноги стоят на линии y=122, хвост на спине, лапа поднята */
+  var bearBack = '<path class="w" d="M28 94h17v19a8.5 8.5 0 0 1-17 0zM55 94h17v19a8.5 8.5 0 0 1-17 0z"/>' +
+    '<path class="w" d="M76 72q12-8 14-30" stroke-width="13"/><path d="M76 72q12-8 14-30" stroke="#fff" stroke-width="7"/>' +
+    '<circle class="w" cx="31" cy="12" r="8"/><circle class="w" cx="69" cy="12" r="8"/><ellipse class="w" cx="50" cy="78" rx="32" ry="30"/>' +
+    '<circle class="w" cx="50" cy="31" r="23"/><path class="r" d="M27 50q23 10 46 0l2 8q-25 12-50 0z"/><path class="r" d="M57 57l9 1-2 20-8-1z"/><circle class="w" cx="50" cy="99" r="5"/>' + at(76, 8, .9, mitten);
   var bearSleep = '<path class="w" d="M20 74Q14 22 76 20q62 0 66 54z"/><circle class="w" cx="18" cy="26" r="9"/><circle class="w" cx="52" cy="20" r="9"/><ellipse class="w" cx="34" cy="48" rx="31" ry="25"/><path d="M14 44q5 5 10 0M38 44q5 5 10 0"/><ellipse class="k" cx="30" cy="54" rx="6" ry="4"/><path d="M30 58q0 5 7 4"/><path class="r" d="M62 36q8 16 0 34l10 2q9-20 0-40z"/><path class="w" d="M88 74q-4-18 12-18 14 0 16 18z"/>' + at(62, 48, .9, mitten);
   var deer = '<path d="M30 78l-4 34M42 80v32M70 80l2 32M82 76l6 36" stroke-width="5"/><path class="w" d="M22 64q-2-20 22-20h26q10-2 12-24l18 4q4 44-18 58-20 8-46 2-12-4-14-20z"/><path class="r" d="M80 38l22 5-2 11-22-5z"/><path d="M24 54l-9-5"/><path d="M88 14Q76 4 80-12M80-2l-11-5M98 12q12-8 10-24M107 0l11-4"/><path class="w" d="M86 12q14-6 24 4l14 8q4 10-8 12-22 4-30-8-4-8 0-16z"/><path class="f" d="M86 16q-12-6-15 2 4 8 14 5z"/><circle class="k" cx="103" cy="20" r="2.4"/><circle class="k" cx="122" cy="27" r="5"/>';
   var horns = '<path d="M30 50Q10 34 16 4M14 22L0 14M20 36L6 34M50 50Q70 34 64 4M66 22l14-8M60 36l14-2" stroke-width="5"/><path class="r" d="M72 42q20-10 38 2t34-4l4 11q-20 14-38 4t-36 2z"/>';
@@ -21,11 +25,11 @@ var ART = (function () {
   var sheet = '<path class="w" d="M0 4l26-4 5 32-26 4z"/><path d="M6 11l15-2M8 18l15-2M9 25l10-2" stroke-width="2"/>';
   function bird() { return '<g transform="translate(64 0) scale(-1 1)">' + ICONS.bird + '</g>'; }   // клювом вправо: к реплике и к сцене
   function hill(d) { return '<path class="w" d="' + (d || 'M-700 100Q-400 80-210 104T0 106Q110 84 230 100t220-4 200 8 300-6 400 4v70H-700z') + '"/>'; }
-  function trail(n, x, y, dx) { var o = ''; for (var i = 0; i < n; i++) o += at(x + i * dx, y + (i % 2) * 11, .62, paw); return o; }
+  function trail(n, x, y, dx) { var o = ''; for (var i = 0; i < n; i++) o += at(x + i * dx, y + (i % 2) * 6, .55, paw); return o; }
   var flying = at(250, 34, 1, sheet) + at(316, 8, .9, sheet) + at(380, 46, 1.1, sheet) + at(452, 14, .8, sheet) + '<path d="M216 56q16-8 26 0M222 70q22-6 40 2M300 62q22 10 44 0M420 70q20 8 38 0" stroke-width="2"/>';
   var scenes = {
     1: hill() + at(120, 22, 1.25, bird()) + flying,
-    2: hill('M-700 104Q-300 90 0 100 120 92 260 102t390-8 700 6v70H-700z') + trail(9, 120, 100, 42) + at(530, 4, .86, bearBack),
+    2: hill('M-700 104Q-300 90 0 100 120 92 260 102t390-8 700 6v70H-700z') + trail(9, 120, 96, 42) + at(530, -2, .86, bearBack),
     3: hill() + at(400, 2, .88, bear('yawn')) + at(150, 40, 1, bird()),
     4: hill() + at(130, 14, .8, deer) + at(520, 14, .8, deer, true) + '<path d="M300 22v16M325 14v20M350 22v16M286 44l12 8M364 44l-12 8" stroke-width="4"/>',
     5: '<path d="M60 30q60-24 110 0t80-10M420 24q50 22 90-2t90 8M380 54q40 14 70 0" stroke-width="2"/>' + at(260, 42, 1, horns) + hill('M-700 100Q-300 90 0 108q120-18 230-14 30-16 70-8 40-10 80 8 130-6 270 12 300-16 700 0v70H-700z'),
@@ -45,7 +49,7 @@ var ART = (function () {
   }
   return {
     scene: function (n, extra) { return svg(650, 126, extra ? hill() + at(390, 10, 1.45, extra) + at(170, 26, 1.2, bird()) : scenes[n], 'scene-s'); },
-    walk: function () { return svg(300, 126, '<path d="M0 116Q130 100 300 112"/>' + trail(4, 24, 96, 38) + at(190, 2, .86, bearBack)); },
+    walk: function () { var t = ''; for (var i = 0; i < 4; i++) t += at(22 + i * 38, 100 + (i % 2) * 6, .55, paw); return svg(300, 126, '<path d="M0 121H300"/>' + t + at(192, 16, .86, bearBack)); },
     party: function () { return svg(620, 246, '<path d="M0 238Q160 226 310 236t310 0"/>' + at(232, 4, 1, moroz) + at(90, 118, 1, bear()) + at(8, 160, 1.15, bird()) + at(590, 118, 1.02, deer, true) + at(400, 138, 1, robot), 'party'); },
     small: function (n) { var g = {1: at(6, 8, 1.2, ICONS.bird), 0: at(8, 6, .62, bear())}; return svg(80, 88, g[n % 2]); },
     bird: function () { return svg(64, 66, bird()); },

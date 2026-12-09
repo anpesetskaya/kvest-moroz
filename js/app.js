@@ -178,12 +178,49 @@
     });
   }
 
+
+  /* ---------- листалка на главной: настоящие экраны примера в телефонах ---------- */
+  var SAMPLEQ = null;
+  function screensFor(q) {
+    var spots = ['pillow', 'sofa', 'fridge', 'books', 'boot', 'mirror', 'table', 'tree', 'jacket', 'cup', 'closet', 'backpack'], on = ['pillow', 'fridge', 'books', 'boot', 'mirror', 'sofa'];
+    var lt = THEME.free[7];
+    return {
+      letter: View.free({band: 7, hello: 'Здравствуй, Миша!', body: [lt.start[0], THEME.praise[5].text, 'И ещё я знаю вот что: ты сам научился кататься на коньках.'], lead: lt.lead, riddle: P.pillow.r7, place: 'pillow'}),
+      places: '<div class="pt">Где прячем карточки?</div><p class="pp">Отмечайте только то, что есть дома.</p><div class="count"><span>Выбрано 6 из 8</span></div><div class="spots">' + spots.map(function (id) { var x = on.indexOf(id) >= 0; return '<div class="spot" aria-pressed="' + x + '">' + icon(id) + P[id].name + (x ? '<span class="mark">' + icon('check') + '</span>' : '') + '</div>'; }).join('') + '</div>',
+      card: '<div class="stack2">' + View.card(q.cards[3], q) + View.card(q.cards[4], q) + '</div>',
+      play: '<div class="tracks">' + q.steps.map(function (x, k) { return icon('step', k < 2 ? 'on' : ''); }).join('') + '</div>' + View.card(q.cards[1], q) + '<div class="acts"><span class="btn">Есть карточка № 3</span><span class="btn alt dis">Подсказка через 42 с</span><span class="gate"><span>Взрослым: удерживайте</span></span></div>',
+      cheat: '<div class="pt">Шпаргалка</div><div class="cok">' + icon('check') + 'Маршрут проверен</div>' + q.steps.slice(1, 5).map(function (s) { return '<div class="crow"><b class="n">' + s.n + '</b><span><b>' + esc(P[s.from].name) + '</b><br><small>' + esc(P[s.from].hide) + '</small></span><span>Ответ: <b>' + P[s.to].word.toLowerCase() + '</b></span><span class="ed"><span>Заменить задание</span><span>Убрать</span></span></div>'; }).join(''),
+      diploma: View.diplomas(q)[0]
+    };
+  }
+  function fillPhones() {
+    if (!SAMPLEQ || !$('#slides')) return;
+    var sc = screensFor(SAMPLEQ);
+    document.querySelectorAll('.sx[data-screen]').forEach(function (x) { var k = x.dataset.screen; x.innerHTML = sc[k]; if (k === 'places' || k === 'cheat') { x.classList.add('light'); x.parentNode.classList.add('light'); } });
+    var s = $('#slides'); s.addEventListener('scroll', onbSync, {passive: true}); onbSync();
+  }
+  function onbStep() { var s = $('#slides'), a = s.querySelectorAll('.slide'); return a.length > 1 ? a[1].offsetLeft - a[0].offsetLeft : 1; }
+  function onbSync() {
+    var s = $('#slides'); if (!s) return;
+    var n = s.querySelectorAll('.slide').length, end = s.scrollLeft + s.clientWidth >= s.scrollWidth - 4, i = end ? n - 1 : Math.round(s.scrollLeft / onbStep());
+    $('#onbn').textContent = (i + 1) + ' из ' + n;
+    document.querySelectorAll('[data-dot]').forEach(function (d, k) { d.setAttribute('aria-current', k === i); });
+    document.querySelector('[data-onb="-1"]').disabled = s.scrollLeft < 4; document.querySelector('[data-onb="1"]').disabled = end;
+  }
+  function onbGo(to) {
+    var s = $('#slides'), a = s.querySelectorAll('.slide'); if (!a.length) return;
+    var smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    s.scrollTo({left: a[Math.max(0, Math.min(a.length - 1, to))].offsetLeft - a[0].offsetLeft, behavior: smooth});
+  }
+  function onbIndex() { var s = $('#slides'); return Math.round(s.scrollLeft / onbStep()); }
+
   function render() {
     app.innerHTML = screens[S.screen](); $('#print').innerHTML = '';
     if (S.screen === 'home') {
       document.querySelectorAll('[data-price]').forEach(function (e) { e.textContent = rub(PR[e.dataset.price]); });
       if (SAMPLE) $('#sample').innerHTML = SAMPLE;
       if (kept()) $('#resume').hidden = false;
+      fillPhones();
     }
     fit();
   }
@@ -261,6 +298,8 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return; var d = b.dataset, id = b.id;
     if (d.act) return acts[d.act](b);
+    if (d.onb) return onbGo(onbIndex() + +d.onb);
+    if (d.dot) return onbGo(+d.dot);
     if (d.swap) return change('swap', +d.swap, b);
     if (d.drop) return change('drop', +d.drop, b);
     if (d.ex) return example(d.ex);
@@ -283,11 +322,13 @@
   ['pointerup', 'pointercancel', 'blur'].forEach(function (n) { addEventListener(n, holdEnd); });
   document.addEventListener('keydown', function (e) { var b = e.target.closest && e.target.closest('[data-gate]'); if (b && (e.key === 'Enter' || e.key === ' ') && !hold) { e.preventDefault(); holdStart(b); } });
   document.addEventListener('keyup', holdEnd);
+  document.addEventListener('keydown', function (e) { if (e.target.id === 'slides' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); onbGo(onbIndex() + (e.key === 'ArrowRight' ? 1 : -1)); } });
+  addEventListener('resize', onbSync);
   document.addEventListener('contextmenu', function (e) { if (e.target.closest('[data-gate]')) e.preventDefault(); });
   addEventListener('hashchange', function () { if (location.hash === '#companies') { S.example = ''; go('companies'); } });
 
   var SAMPLE = '';
-  Api.example('misha').then(function (q) { q.cards.forEach(function (c) { if (!SAMPLE && c.type === 'letters') SAMPLE = View.card(c, q); }); if (S.screen === 'home') $('#sample').innerHTML = SAMPLE; }).catch(function () {});
+  Api.example('misha').then(function (q) { SAMPLEQ = q; fillPhones(); q.cards.forEach(function (c) { if (!SAMPLE && c.type === 'letters') SAMPLE = View.card(c, q); }); if (S.screen === 'home') $('#sample').innerHTML = SAMPLE; }).catch(function () {});
   /* Telegram Mini App: подключите telegram-web-app.js в index.html, остальное уже здесь */
   var tg = window.Telegram && window.Telegram.WebApp; if (tg && tg.initData) { tg.ready(); tg.expand(); }
   if (!inClaude && 'serviceWorker' in navigator && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
