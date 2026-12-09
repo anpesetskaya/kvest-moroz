@@ -23,7 +23,7 @@
     <g fill="#0c4150"><path d="M70 640l45-110 45 110zM130 650l34-84 34 84zM1040 630l50-124 50 124zM1110 650l36-90 36 90zM560 620l30-76 30 76z"/></g>
     <path fill="#a9d8e6" d="M0 690Q260 610 560 680t640-20v140H0z"/><path fill="#fff" d="M0 752Q320 690 640 744t560-14v70H0z"/>
   </svg>
-  <div class="hgrid">
+  <div class="hgrid wrapw">
     <div>
       <p class="brand">Секретный агент Деда Мороза</p>
       <h1>Квест по вашей квартире за 3 минуты, без принтера</h1>
@@ -31,7 +31,7 @@
       <div class="cta"><button class="btn" data-act="letters">Написать письмо бесплатно</button><button class="btn alt" data-act="new"><span>Собрать квест за <span data-price="one">490 ₽</span></span></button></div>
       <button class="btn alt" id="resume" data-act="resume" style="margin-top:12px" hidden>Открыть сохранённый квест</button>
       <p class="price">Для двоих и больше <span data-price="team">690 ₽</span>. Письмо и первые две карточки бесплатно.</p>
-      <div class="cta"><button class="link" data-act="example">Посмотреть готовый квест</button></div>
+      <div class="cta"><button class="link" data-act="example">Посмотреть готовый квест</button><a class="link" href="#how">Как это работает</a></div>
     </div>
     <div class="folder"><div class="tab">Дело агента Миши</div>
       <svg class="bird" viewBox="0 0 120 100" role="img" aria-label="Снегирь Семёныч"><path fill="#6f8f9b" d="M80 60l36 22-8 8-34-14z"/><ellipse cx="58" cy="60" rx="36" ry="34" fill="#d0213a"/><path fill="#8fa9b3" d="M58 30q38 2 38 34-4 20-24 26 12-30-14-60z"/><path fill="#10262e" d="M24 46q-2-30 26-32 26 0 28 26-26-6-54 6z"/><path fill="#10262e" d="M70 52q22 4 34 24-22 4-34-24z"/><path fill="#10262e" d="M24 38L10 48l16 6z"/><circle cx="40" cy="34" r="5" fill="#fff"/><circle cx="39" cy="34" r="2.6" fill="#10262e"/><path fill="#0f4c5c" d="M28 18q18-12 44 0l-2 6q-22-8-40 0z"/><path fill="#1b7285" d="M34 15Q38 0 52 2t16 13q-18-6-34 0z"/><path fill="#f5b942" d="M50 5l2 4 4 .4-3 3 1 4-4-2-4 2 1-4-3-3 4-.4z"/><path stroke="#10262e" stroke-width="4" d="M50 92v8M64 92v8"/></svg>
@@ -39,12 +39,24 @@
     </div>
   </div>
 </section>
-<section class="snow"><div class="wrap">
-  <h2>Как это работает</h2>
-  <div class="facts" id="facts"></div>
-  <p style="margin-top:30px"><button class="btn" data-act="letters">Написать письмо бесплатно</button></p>
+<section class="onb" id="how" aria-labelledby="onbh"><div class="wrapw">
+  <div class="onbhead"><div><h2 id="onbh">Как это работает</h2><p>Шесть шагов от письма до подарка. Листайте.</p></div>
+    <div class="onbnav"><button class="navb" data-onb="-1" aria-label="Предыдущий шаг"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="onbn" aria-live="polite">1 из 6</span><button class="navb" data-onb="1" aria-label="Следующий шаг"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  <div class="slides" id="slides" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Как это работает">
+    <article class="slide s0" aria-label="Шаг 1 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="letter"></div></div></div><div class="stxt"><span class="sn">1</span><h3>Письмо с именем ребёнка. Бесплатно</h3><p>Дед Мороз хвалит за то, что выберете вы: помогает дома, не сдаётся, многому научился. Письмо можно показать с телефона или сохранить картинкой.</p></div></article>
+    <article class="slide s1" aria-label="Шаг 2 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="places"></div></div></div><div class="stxt"><span class="sn">2</span><h3>Загадки ведут по вашей квартире</h3><p>Отметьте от 5 до 8 мест, которые есть дома. Порядок мы подберём сами. Плиты, окон, лекарств и всего высокого в списке нет.</p></div></article>
+    <article class="slide s2" aria-label="Шаг 3 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="card"></div></div></div><div class="stxt"><span class="sn">3</span><h3>Задания по возрасту</h3><p>Малышам 3–4 лет картинки и движение, школьникам шифры и логика. Играть можно одному или командой до четырёх: каждому своя часть, ответ общий.</p></div></article>
+    <article class="slide s0" aria-label="Шаг 4 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="play"></div></div></div><div class="stxt"><span class="sn">4</span><h3>Телефон можно отдать ребёнку</h3><p>На его экране нет ответов, цены и места подарка. Подсказка появляется через минуту, а выйти к шпаргалке может только взрослый.</p></div></article>
+    <article class="slide s1" aria-label="Шаг 5 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="cheat"></div></div></div><div class="stxt"><span class="sn">5</span><h3>У вас шпаргалка на всё</h3><p>Куда положить каждую карточку, ответы и запасные подсказки. Задание не подошло, меняете его одной кнопкой, маршрут проверяется заново.</p></div></article>
+    <article class="slide s2" aria-label="Шаг 6 из 6"><div class="phone"><div class="screen" inert aria-hidden="true"><div class="sbar"><span>9:41</span><span class="sic"><i></i><i></i><i></i></span></div><div class="sx" data-screen="diploma"></div></div></div><div class="stxt"><span class="sn">6</span><h3>В конце подарок и диплом</h3><p>Последняя загадка ведёт к тайнику. Каждый агент получает именной диплом. Принтер не нужен: всё работает с телефона и без интернета.</p></div></article>
+  </div>
+  <div class="dots" id="dots"><button data-dot="0" aria-label="Шаг 1"></button><button data-dot="1" aria-label="Шаг 2"></button><button data-dot="2" aria-label="Шаг 3"></button><button data-dot="3" aria-label="Шаг 4"></button><button data-dot="4" aria-label="Шаг 5"></button><button data-dot="5" aria-label="Шаг 6"></button></div>
 </div></section>
-<footer><div class="wrap">
+<section class="ctaband"><div class="wrapw">
+  <div><h2>Начните с бесплатного письма</h2><p>Одна минута, без регистрации. Понравится, превратите его в квест: первая загадка из письма станет началом маршрута.</p></div>
+  <div class="cta"><button class="btn" data-act="letters">Написать письмо бесплатно</button><button class="btn alt" data-act="example">Посмотреть готовый квест</button></div>
+</div></section>
+<footer><div class="wrapw">
   <p>Это прототип: письма и квесты настоящие, оплата пока демо.</p>
   <button class="link" data-go="companies">Компаниям, детским центрам и садам</button>
   <details><summary>Примеры для проверки</summary><button class="link" data-ex="sonya">Один ребёнок, 5 лет, без принтера</button><button class="link" data-ex="lev">Один ребёнок, 8 лет, с принтером</button><button class="link" data-ex="duo">Двое детей, 5 и 9 лет, с принтером</button><button class="link" data-ex="varya">Один ребёнок, 3 года, короткий маршрут</button><button class="link" data-ex="nikita">Один ребёнок, 11 лет</button><button class="link" data-ex="trio">Трое детей, 4, 7 и 11 лет</button><button class="link" data-ex="four">Четверо детей, 4–10 лет, без принтера</button></details>
@@ -62,14 +74,6 @@
 <script src="js/engine.js"></script>
 <script src="js/view.js"></script>
 <script src="js/pdf.js"></script>
-<script>
-document.getElementById('home').content.getElementById('facts').innerHTML = [
- ['books','Готов сразу','Анкета занимает около трёх минут. Ещё 10–15 минут уйдёт, чтобы разложить карточки и спрятать подарок.'],
- ['sofa','По вашей квартире','Вы отмечаете от пяти до восьми мест, загадки ведут именно к ним. Неподходящее задание меняется одной кнопкой.'],
- ['cup','Принтер не обязателен','Карточки можно переписать от руки или показать с телефона.'],
- ['toys','Один или командой до четырёх','Каждому задание по возрасту, а ответ один на всех. Часто старшему нужны числа и буквы младших.']
-].map(function (f) { return '<div>' + icon(f[0]) + '<span><b>' + f[1] + '</b><p>' + f[2] + '</p></span></div>'; }).join('');
-</script>
 <script src="js/api.js"></script>
 <script src="js/app.js"></script>
 </body>
