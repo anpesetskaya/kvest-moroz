@@ -2,16 +2,16 @@
    Классы: f светлая заливка, k сплошная тёмная, w белая. */
 var ICONS = {
 /* места */
-table:'<path class="f" d="M5 20h54v8H5z"/><path d="M12 28v28M52 28v28"/><path class="w" d="M22 14h20l-3 6H25z"/><path d="M28 9q3-3 0-6M36 9q3-3 0-6"/>',
+table:'<rect class="f" x="5" y="27" width="54" height="7" rx="2"/><path d="M12 34v22M52 34v22M12 46h40"/><path class="w" d="M26 27c0-5 2-9 6-9s6 4 6 9z"/><path d="M32 18v-6"/><circle class="r" cx="32" cy="9" r="4"/>',
 chair:'<path class="f" d="M16 5h30v20H16zM12 34h38v7H12z"/><path d="M19 25v9M43 25v9M16 41v17M46 41v17M31 5v20"/>',
 sofa:'<path class="f" d="M12 14h40v20H12z"/><path class="w" d="M4 26q8-4 10 6v6h36v-6q2-10 10-6v22H4z"/><path d="M32 14v24M10 48v6M54 48v6"/>',
 closet:'<path class="f" d="M10 4h44v52H10z"/><path d="M32 4v52M27 27v7M37 27v7M15 56v5M49 56v5M10 46h44"/>',
 tree:'<path class="f" d="M32 6L19 23h7L14 38h8L9 53h46L42 38h8L38 23h7z"/><path d="M28 53v8h8v-8"/><path class="k" d="M32 1l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5z"/><circle class="w" cx="28" cy="32" r="3"/><circle class="w" cx="38" cy="45" r="3"/><circle class="w" cx="23" cy="46" r="3"/>',
 door:'<path class="f" d="M14 4h36v56H14z"/><path class="w" d="M20 10h24v16H20zM20 36h24v18H20z"/><circle class="k" cx="43" cy="31" r="2.5"/><path d="M6 60h52"/>',
-books:'<path class="f" d="M8 12h11v38H8z"/><path class="w" d="M19 18h10v32H19z"/><path class="f" d="M29 8h9v42h-9z"/><path class="w" d="M40 20l9-3 9 30-9 3z"/><path d="M4 51h56M8 20h11M19 26h10M29 16h9"/>',
+books:'<rect class="f" x="7" y="18" width="9" height="34" rx="1"/><rect class="r" x="16" y="24" width="8" height="28" rx="1"/><rect class="w" x="24" y="14" width="10" height="38" rx="1"/><rect class="f" x="34" y="22" width="8" height="30" rx="1"/><path class="w" d="M43 24l8-3 9 28-8 3z"/><path d="M4 53h56M7 24h9M24 20h10M24 46h10M34 28h8"/>',
 rug:'<path class="f" d="M14 18h42L48 46H6z"/><path class="w" d="M21 24h25l-5 16H16z"/><path d="M6 46l-2 6M16 46l-2 6M27 46l-2 6M38 46l-2 6M48 46l-2 6"/>',
 jacket:'<path class="f" d="M22 12L6 24l5 26 8-3v11h26V47l8 3 5-26-16-12z"/><path class="w" d="M20 13q0-10 12-10t12 10q-4 8-12 8t-12-8z"/><path d="M32 21v37M19 47V30M45 47V30M23 46h5M36 46h5"/>',
-cup:'<path class="f" d="M10 20h34v30q0 8-8 8H18q-8 0-8-8z"/><path d="M44 27h5q8 0 8 9t-8 9h-5M20 14q4-5 0-10M32 14q4-5 0-10"/><path class="w" d="M27 46l-7-7q-2-6 3-6 3 0 4 3 1-3 4-3 5 0 3 6z"/>',
+cup:'<path class="r" d="M12 18h30v27a9 9 0 0 1-9 9H21a9 9 0 0 1-9-9z"/><path d="M42 25h4a8 8 0 0 1 0 16h-4"/><path d="M21 12c-3-3 3-5 0-9M33 12c-3-3 3-5 0-9"/><path class="w" stroke="none" d="M27 43l-6-6c-2-3 0-6 3-6 2 0 3 1 3 3 0-2 1-3 3-3 3 0 5 3 3 6z"/>',
 backpack:'<path d="M24 12q0-8 8-8t8 8"/><path class="f" d="M14 28q0-17 18-17t18 17v30H14z"/><path class="w" d="M20 38h24v15H20z"/><path d="M14 34H8v18h6M50 34h6v18h-6M20 43h24M24 25h16"/>',
 fridge:'<path class="f" d="M15 3h34v55H15z"/><path d="M15 23h34M21 10v7M21 30v11M19 58v3M45 58v3"/><path d="M38 33v12M33 36l10 6M43 36l-10 6"/>',
 mirror:'<ellipse class="f" cx="32" cy="27" rx="20" ry="24"/><ellipse class="w" cx="32" cy="27" rx="14" ry="18"/><path d="M25 27l9-10M28 34l11-13M32 51v9M20 60h24"/>',

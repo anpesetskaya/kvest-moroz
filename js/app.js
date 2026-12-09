@@ -115,7 +115,7 @@
       return shell(['home', 'На главную'], q.team ? 'Дело команды' : 'Дело: ' + esc(q.kids[0].name), (S.example ? '<div class="ribbon">Готовый пример: ' + esc(S.example) + '</div>' : '') +
         (S.done ? '<div class="donebox"><h2>Подарок найден!</h2><p>Если игра удалась, порадуйте знакомых с детьми.</p><button class="btn wide" data-act="friends">Собрать квест для других детей</button><button class="link" data-act="link">Скопировать ссылку на сайт</button><button class="link" data-go="feedback">Рассказать, как прошло</button></div>' : '<h2>' + (S.example ? 'Так выглядит весь квест' : 'Проверьте маршрут и играйте') + '</h2>') +
         (!S.example && !S.done && !(S.start > 0) ? '<p style="margin-top:12px">Сначала разложите карточки по списку «Что сделать до игры» ниже, это минут 10. Потом начинайте.</p>' : '') +
-        '<p style="margin-top:16px"><button class="btn ' + (S.done ? 'alt ' : '') + 'wide" data-act="play">' + (S.start > 0 ? 'Продолжить игру с карточки № ' + S.start : S.done ? 'Сыграть ещё раз' : S.example ? 'Попробовать как ребёнок' : 'Всё разложено, отдать телефон ребёнку') + '</button></p><p class="small">В игре ребёнок не видит ответы, цену и место подарка. Выйти может взрослый: удерживайте кнопку «Взрослым».</p>' +
+        '<p style="margin-top:16px"><button class="btn ' + (S.done ? 'alt ' : '') + 'wide" data-act="play">' + (S.start > 0 ? 'Продолжить игру с карточки № ' + S.start : S.done ? 'Сыграть ещё раз' : S.example ? 'Попробовать как ребёнок' : 'Всё разложено, отдать телефон ребёнку') + '</button></p><p class="small">В игре ребёнок не видит ответы, цену и место подарка. Выйти может взрослый: удерживайте круглую кнопку с замком.</p>' +
         '<div class="tabs" role="group" aria-label="Части квеста">' + tabs.map(function (x) { return '<button data-tab="' + x[0] + '" aria-pressed="' + (t === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + b +
         (S.example ? '<div class="go"><button class="btn wide" data-act="new">Собрать свой квест</button></div>' :
           '<div class="go"><h3>Квест сохранён на этом устройстве</h3><p class="small" style="margin-top:6px">' + (inClaude ? 'В этом просмотре он переживёт обновление страницы. Работа без интернета включится на своём сайте.' : 'Откроется после обновления страницы и без интернета.') + ' Хранится в этом браузере до 15 января. Чтобы играть с другого телефона, сохраните PDF во вкладке «' + (q.printer ? 'Печать' : 'Карточки') + '».</p><button class="btn alt wide" data-act="move">' + (S.arm === 'move' ? 'Точно? Маршрут соберётся заново, напечатанное не подойдёт. Нажмите ещё раз' : 'Поменять места или анкету') + '</button>' +
@@ -147,7 +147,7 @@
 
   /* ---------- экран ребёнка ---------- */
   var timer = 0, hold = 0;
-  function gateBtn() { return '<button class="gate" data-gate aria-label="Взрослым: удерживайте две секунды"><span>Взрослым: удерживайте</span></button>'; }
+  function gateBtn() { return '<button class="gate" data-gate aria-label="Для взрослых: удерживайте две секунды" title="Для взрослых: удерживайте"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></button>'; }
   function openStep(i) { S.play = i; S.hint = S.answer = S.gate = false; S.opened = Date.now(); if (S.quest && i >= S.quest.steps.length && !S.example && !S.done) { S.done = true; Api.track('quest_done'); } renderPlay(); }
   function skipped(s, q) {   // после «Короче» буквы-улики с пропущенных карточек подсказываем сразу
     var m = []; s.parts.forEach(function (p) { p.task.blocks.forEach(function (b) { if (b.b === 'meta') m = b.items; }); });
@@ -209,7 +209,7 @@
       letter: View.free({band: 7, hello: 'Здравствуй, Миша!', body: [lt.start[0], THEME.praise[5].text, 'И ещё я знаю вот что: ты сам научился кататься на коньках.'], lead: lt.lead, riddle: P.pillow.r7, place: 'pillow'}),
       places: '<div class="pt">Где прячем карточки?</div><p class="pp">Отмечайте только то, что есть дома.</p><div class="count"><span>Выбрано 6 из 8</span></div><div class="spots">' + spots.map(function (id) { var x = on.indexOf(id) >= 0; return '<div class="spot" aria-pressed="' + x + '">' + icon(id) + P[id].name + (x ? '<span class="mark">' + icon('check') + '</span>' : '') + '</div>'; }).join('') + '</div>',
       card: '<div class="stack2">' + View.card(q.cards[3], q) + View.card(q.cards[4], q) + '</div>',
-      play: View.card(q.cards[1], q) + '<div class="acts"><span class="btn">Есть карточка № 3</span><span class="btn alt dis">Подсказка через 42 с</span><span class="gate"><span>Взрослым: удерживайте</span></span></div>',
+      play: View.card(q.cards[1], q) + '<div class="acts"><span class="btn">Есть карточка № 3</span><span class="btn alt dis">Подсказка через 42 с</span><span class="gate"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span></div>',
       cheat: '<div class="pt">Шпаргалка</div><div class="cok">' + icon('check') + 'Маршрут проверен</div>' + q.steps.slice(1, 5).map(function (s) { return '<div class="crow"><b class="n">' + s.n + '</b><span><b>' + esc(P[s.from].name) + '</b><br><small>' + esc(P[s.from].hide) + '</small></span><span>Ответ: <b>' + P[s.to].word.toLowerCase() + '</b></span><span class="ed"><span>Заменить задание</span><span>Убрать</span></span></div>'; }).join(''),
       diploma: View.diplomas(q)[0]
     };
@@ -219,7 +219,12 @@
     var sc = screensFor(SAMPLEQ);
     document.querySelectorAll('.sx[data-screen]').forEach(function (x) { var k = x.dataset.screen; x.innerHTML = sc[k]; if (k === 'places' || k === 'cheat') { x.classList.add('light'); x.parentNode.classList.add('light'); } });
     var s = $('#slides'); s.addEventListener('scroll', onbSync, {passive: true}); onbSync();
+    if (!nudged && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches && innerWidth < 860) {   // один раз показываем, что карточки листаются
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting && s.scrollLeft < 4) { nudged = true; io.disconnect(); s.classList.add('nudge'); setTimeout(function () { s.classList.remove('nudge'); }, 2400); } }, {threshold: .6});
+      io.observe(s);
+    }
   }
+  var nudged = false;
   function onbStep() { var s = $('#slides'), a = s.querySelectorAll('.slide'); return a.length > 1 ? a[1].offsetLeft - a[0].offsetLeft : 1; }
   function onbSync() {
     var s = $('#slides'); if (!s) return;
