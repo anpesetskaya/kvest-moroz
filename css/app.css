@@ -89,7 +89,7 @@ a.link{display:inline-flex;align-items:center;min-height:44px;color:inherit;font
 .sx .spots{grid-template-columns:repeat(3,minmax(0,1fr))}.sx .spot{min-height:100px}
 .sx .pt{font:400 30px/1.1 Dela,sans-serif;margin:6px 4px 6px}.sx .pp{margin:0 4px 14px;font-size:17px}
 .sx .count{position:static;padding:0 4px 12px}
-.sx .acts{display:grid;gap:12px;margin-top:16px}.sx .acts .btn{width:100%}.sx .acts .dis{opacity:.65}.sx .gate{display:flex;align-items:center;justify-content:center;width:100%}.sx .stack2>*+*{margin-top:14px}
+.sx .acts{display:grid;gap:12px;margin-top:16px}.sx .acts .btn{width:100%}.sx .acts .dis{opacity:.65}.sx .gate{width:44px;height:44px}.sx .stack2>*+*{margin-top:14px}
 .sx .tracks{display:flex;gap:4px;margin:0 0 12px}
 .crow{border-top:2px solid var(--ink);padding:12px 2px;display:grid;grid-template-columns:36px 1fr;gap:4px 10px;font-size:16px;line-height:1.35}
 .crow b.n{font:400 24px Dela,sans-serif;grid-row:span 3}.crow small{color:var(--soft);font-size:14px}
@@ -130,8 +130,8 @@ input::placeholder,textarea::placeholder{color:#6d828b}
 .codebox{display:flex;gap:8px;flex-wrap:wrap}.codebox input{flex:1 1 160px;text-transform:uppercase}.codebox .btn{flex:1 1 120px}
 .donebox{background:var(--folder);border-radius:14px;padding:18px 16px;margin-bottom:6px}.donebox p{margin:8px 0 14px}
 .edit{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.edit .mini{display:inline-block;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:6px 12px;font-weight:600;font-size:15px}.edit .mini:hover{background:var(--ice2)}
-.gate{position:relative;overflow:hidden;border:2px solid #fff;border-radius:12px;background:none;color:#fff;min-height:48px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.gate::before{content:"";position:absolute;inset:0;background:#2a8499;transform:scaleX(0);transform-origin:0 0}.gate.on::before{transform:scaleX(1);transition:transform 2s linear}.gate span{position:relative}
+.gate{position:relative;overflow:hidden;border:2px solid #fff;border-radius:50%;background:none;color:#fff;width:56px;height:56px;min-height:0;padding:0;flex:none;display:grid;place-items:center;margin-left:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gate::before{content:"";position:absolute;inset:0;border-radius:50%;background:#2a8499;transform:scale(0)}.gate.on::before{transform:scale(1);transition:transform 2s linear}.gate span{position:relative;display:grid}.gate svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .gatebox{display:grid;gap:14px;margin-top:20px}.gatebox p{margin:0}
 .seg.chips button{flex:0 1 auto;display:flex;gap:8px;align-items:center;padding:6px 14px 6px 10px;min-height:50px}
 .seg.chips .ic{font-size:30px}
@@ -140,7 +140,7 @@ input::placeholder,textarea::placeholder{color:#6d828b}
 .err{color:var(--red2);font-weight:600;margin:8px 0 0}
 .kid{border-top:2px dashed var(--ice);margin-top:26px;padding-top:2px}
 .spots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.spot{position:relative;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;line-height:1.2;font-weight:600;min-height:104px}
+.spot{position:relative;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;font-size:14px;line-height:1.2;font-weight:600;min-height:104px}
 .spot .ic{font-size:46px}
 .spot[disabled]{opacity:.45;cursor:not-allowed;background:#eef2f4}
 .spot .mark{position:absolute;right:5px;top:5px;background:var(--ink);border-radius:50%;padding:4px}.spot .mark .ic{font-size:14px;stroke:#fff;stroke-width:10}
@@ -301,3 +301,7 @@ td:first-child .ic{font-size:24px}
 .stepn{color:#fff;font-weight:600;font-size:15px;opacity:.85}
 .chead .t{min-width:0;hyphens:auto;overflow-wrap:break-word}.chead .stamp{flex:none}
 a.btn{text-decoration:none}a.btn.wide{display:flex}
+.acts .gate{justify-self:center}
+
+.swipehint{text-align:center;color:var(--soft);font-size:15px;margin:6px 0 0}@media(max-width:859px){.slide{flex-basis:80%}}@media(min-width:860px){.swipehint{display:none}}
+@keyframes nudge{0%,100%{transform:none}40%{transform:translateX(-46px)}}.slides.nudge .slide{animation:nudge 1.1s ease-in-out 2}
