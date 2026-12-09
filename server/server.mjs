@@ -1,13 +1,13 @@
 /* СЕРВЕР без внешних библиотек. Node 22.13+.   DEMO=1 node server/server.mjs
    Платный квест собирается здесь и отдаётся только по токену доступа. Имён детей сервер не получает и не хранит.
-   Переменные: PORT, DB, DEMO=1 (демо-оплата), PRICE_ONE, PRICE_TEAM, PRICE_CODE, CONTACT */
+   Переменные: PORT, DB, DEMO=1 (демо-оплата), PRICE_ONE, PRICE_TEAM, PRICE_CODE, CONTACT, FEEDBACK_TG */
 import http from 'node:http';
 import {readFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {randomBytes} from 'node:crypto';
 import path from 'node:path';
-import {openDb, hash, normal, redeem, issue, allow, count} from './store.mjs';
+import {openDb, hash, normal, redeem, issue, allow, count, note } from './store.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(import.meta.url);
 const PLACES = require('../data/places.js'), TASKS = require('../data/tasks.js'), THEME = require('../data/theme-newyear.js'), EX = require('../data/examples.js'), Engine = require('../js/engine.js');
@@ -17,7 +17,7 @@ const prices = {one: +E.PRICE_ONE || 490, team: +E.PRICE_TEAM || 690, code: +E.P
 /* браузер получает места без загадок и вместо движка заглушку */
 const pub = PLACES.map(p => { const o = {}; for (const k of ['id', 'word', 'name', 'own', 'near', 'hide', 'gift', 'hint', ...(TASKS.starters.includes(p.id) ? ['r3', 'r5', 'r7', 'r10'] : [])]) if (p[k] !== undefined) o[k] = p[k]; return o; });
 const made = {
-  '/config.js': `var CONFIG=${JSON.stringify({api: '/api', demo: DEMO, prices, contact: E.CONTACT || ''})};`,
+  '/config.js': `var CONFIG=${JSON.stringify({api: '/api', demo: DEMO, prices, contact: E.CONTACT || '', feedback: E.FEEDBACK_TG || ''})};`,
   '/data/places.js': `var PLACES=${JSON.stringify(pub)};`,
   '/js/engine.js': `var Engine={place:{},ABC:${JSON.stringify(Engine.ABC)}};PLACES.forEach(function(p){Engine.place[p.id]=p});`
 };
@@ -52,11 +52,12 @@ const api = {
   /* Настоящая оплата: здесь создать платёж у провайдера, а issue() вызвать только из его подписанного уведомления */
   pay(b) { if (!DEMO) throw new Bad('Оплата ещё не подключена.', 501); return {token: issue(db, !!b.team, 'demo')}; },
   redeem(b) { return {token: redeem(db, b.code, b.key)}; },
-  event(b) { if (EVENT.test(b.name)) count(db, b.name); return {}; }
+  event(b) { if (EVENT.test(b.name)) count(db, b.name); return {}; },
+  feedback(b) { if (!String(b.text || '').trim() && !b.rate) throw new Bad('Напишите хоть пару слов.'); note(db, b); count(db, 'feedback'); return {}; }
 };
 /* защита от перебора: счётчик на адрес в памяти, на диск адреса не пишутся */
 const hits = new Map(); setInterval(() => hits.clear(), 60000).unref();
-const LIMIT = {redeem: 10, preview: 40, quest: 30, edit: 60, example: 40, pay: 20, event: 200};
+const LIMIT = {redeem: 10, preview: 40, quest: 30, edit: 60, example: 40, pay: 20, event: 200, feedback: 5};
 function body(req) { return new Promise((ok, no) => { let s = '', n = 0; req.on('data', c => { n += c.length; if (n > 3e5) { no(new Bad('Слишком большой запрос.', 413)); req.destroy(); } else s += c; }); req.on('end', () => { try { const j = JSON.parse(s || '{}'); ok(j && typeof j === 'object' ? j : {}); } catch { no(new Bad('Непонятный запрос.')); } }); req.on('error', no); }); }
 
 export const server = http.createServer(async (req, res) => {

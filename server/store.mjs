@@ -11,7 +11,8 @@ export function openDb(file) {
     CREATE TABLE IF NOT EXISTS codes(hash TEXT PRIMARY KEY, batch TEXT, made TEXT, used TEXT, owner TEXT);
     CREATE TABLE IF NOT EXISTS access(hash TEXT PRIMARY KEY, team INT, source TEXT, made INT, build INT DEFAULT 0, edit INT DEFAULT 0);
     CREATE TABLE IF NOT EXISTS counts(day TEXT, name TEXT, n INT, PRIMARY KEY(day, name));
-    CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);`);
+    CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+    CREATE TABLE IF NOT EXISTS feedback(made TEXT, rate TEXT, age TEXT, text TEXT, contact TEXT);`);
   db.prepare("INSERT OR IGNORE INTO meta VALUES('secret',?)").run(randomBytes(32).toString('hex'));
   return db;
 }
@@ -38,4 +39,5 @@ export function allow(db, token, kids, what) {
   if (a[what] >= MAX[what]) throw new No('Слишком много изменений у одного квеста.', 429);
   db.prepare(`UPDATE access SET ${what === 'build' ? 'build=build+1' : 'edit=edit+1'} WHERE hash=?`).run(a.hash);
 }
+export function note(db, f) { const c = (v, n) => String(v || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n); db.prepare('INSERT INTO feedback VALUES(?,?,?,?,?)').run(new Date().toISOString(), c(f.rate, 20), c(f.age, 40), c(f.text, 2000), c(f.contact, 120)); }
 export function count(db, name) { db.prepare('INSERT INTO counts VALUES(?,?,1) ON CONFLICT(day,name) DO UPDATE SET n=n+1').run(new Date().toISOString().slice(0, 10), name); }
