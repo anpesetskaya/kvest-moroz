@@ -59,18 +59,18 @@ var View = (function () {
     return '<article class="letter' + (q.team ? '' : ' l' + q.low) + '"><div class="cin"><div class="cbody"><div class="ltop">' + ART.stampMail() + '<div class="small">' + THEME.agency + '</div><h3>' + esc(l.hello) + '</h3>' +
       l.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
       '<div class="clue"><b>' + l.lead + '</b>' + body(s, q) + foot(s, q) + '</div><div class="rules"><b>Правила агентства</b><ul>' + l.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="lend"><p class="sign">Дед Мороз<br>Снегирь Семёныч ' + ART.foot() + '</p>' + ART.walk() + '</div></div></div></article>';
+      '<div class="lend"><p class="sign">' + ART.sign() + '<br>Снегирь Семёныч ' + ART.foot() + '</p>' + ART.walk() + '</div></div></div></article>';
   }
   /* бесплатное письмо */
   function free(l) {
     return '<article class="letter free l' + l.band + '"><div class="cin"><div class="cbody"><div class="ltop">' + ART.stampMail() + '<div class="small">' + THEME.agency + '</div><h3>' + esc(l.hello) + '</h3>' + l.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
-      '<div class="clue"><b>' + l.lead + '</b><div class="q" style="margin:0">' + esc(l.riddle) + '</div></div><div class="lend"><p class="sign">Дед Мороз<br>Снегирь Семёныч ' + ART.foot() + '</p>' + ART.walk() + '</div></div></div></article>';
+      '<div class="clue"><b>' + l.lead + '</b><div class="q" style="margin:0">' + esc(l.riddle) + '</div></div><div class="lend"><p class="sign">' + ART.sign() + '<br>Снегирь Семёныч ' + ART.foot() + '</p>' + ART.walk() + '</div></div></div></article>';
   }
   function freeSheet(l) { return settle(['<div class="sheet">' + free(l) + '</div>'])[0]; }
   function diploma(q, i) {
     var f = q.final, k = f.kids[i || 0];
     return '<article class="diploma' + (q.team ? ' small1' : '') + '">' + (q.team ? ART.garland(702, 513, 11) : ART.garland(710, 1040, 11)) + '<div class="din"><div class="dt">' + f.title + '</div><h3>' + esc(k.name) + '</h3><div class="rank">' + k.rank + '</div>' + ART.party() +
-      '<p>' + f.text + '</p>' + (f.extra && !q.team ? '<p>' + f.extra + '</p>' : '') + (f.gift ? '<p><b>' + f.gift + '</b></p>' : '') + '<div class="dsign"><p class="sign">' + f.sign + '<br>Снегирь Семёныч ' + ART.foot() + '</p>' + ART.medal() + '</div></div></article>';
+      '<p>' + f.text + '</p>' + (f.extra && !q.team ? '<p>' + f.extra + '</p>' : '') + (f.gift ? '<p><b>' + f.gift + '</b></p>' : '') + '<div class="dsign"><p class="sign">' + ART.sign() + '<br>Снегирь Семёныч ' + ART.foot() + '</p>' + ART.medal() + '</div></div></article>';
   }
   function diplomas(q) { return q.kids.map(function (k, i) { return diploma(q, i); }); }
   function placeName(id, q) { var p = P[id]; return p.name + (p.own ? (q.owners[id] ? ' (' + esc(q.owners[id]) + ')' : ' ребёнка') : ''); }

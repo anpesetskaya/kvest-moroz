@@ -23,7 +23,7 @@ var ART = (function () {
   var moroz = '<path class="r" d="M38 86L10 226h140L122 86z"/><path class="w" d="M8 214h144v18H8zM72 110h16v106H72z"/><path class="r" d="M40 96L8 150l18 14 24-40zM120 96l30 46-18 18-24-38z"/><path class="w" d="M4 146l24 18-7 11-24-18zM152 138l-24 20 8 11 23-20z"/><path class="r" d="M44 44Q46 6 80 4q34 2 36 40z"/><path class="w" d="M38 40h84v16H38z"/><circle class="w" cx="80" cy="4" r="8"/><path class="w" d="M46 56h68v20H46z"/><circle class="k" cx="67" cy="66" r="3"/><circle class="k" cx="93" cy="66" r="3"/><path class="w" d="M44 62q-10 40 8 66 14 22 28 34 14-12 28-34 18-26 8-66-10 16-24 14-12-6-24 0-14 2-24-14z"/><circle class="r" cx="80" cy="76" r="6"/><path d="M68 94q12 10 24 0M62 110q4 18 12 28M98 110q-4 18-12 28"/><path d="M162 96v134" stroke-width="6"/><path d="M162 66v30M148 73l28 16M176 73l-28 16"/>';
   var paw = '<path class="w" d="M14 14q8 0 10 9t-10 8-10-8 10-9z"/><circle class="w" cx="3" cy="13" r="3"/><circle class="w" cx="10" cy="7" r="3"/><circle class="w" cx="18" cy="7" r="3"/><circle class="w" cx="25" cy="13" r="3"/>';
   var sheet = '<path class="w" d="M0 4l26-4 5 32-26 4z"/><path d="M6 11l15-2M8 18l15-2M9 25l10-2" stroke-width="2"/>';
-  function bird() { return '<g transform="translate(64 0) scale(-1 1)">' + ICONS.bird + '</g>'; }   // клювом вправо: к реплике и к сцене
+  function bird() { return '<g transform="scale(.6667)">' + figG('bird') + '</g>'; }   // клювом вправо: к реплике и к сцене
   function hill(d) { return '<path class="w" d="' + (d || 'M-700 100Q-400 80-210 104T0 106Q110 84 230 100t220-4 200 8 300-6 400 4v70H-700z') + '"/>'; }
   function trail(n, x, y, dx) { var o = ''; for (var i = 0; i < n; i++) o += at(x + i * dx, y + (i % 2) * 6, .55, paw); return o; }
   var flying = at(250, 34, 1, sheet) + at(316, 8, .9, sheet) + at(380, 46, 1.1, sheet) + at(452, 14, .8, sheet) + '<path d="M216 56q16-8 26 0M222 70q22-6 40 2M300 62q22 10 44 0M420 70q20 8 38 0" stroke-width="2"/>';
@@ -48,15 +48,18 @@ var ART = (function () {
     return svg(w, h, o, 'garland');
   }
   return {
-    scene: function (n, extra) { return svg(650, 126, extra ? hill() + at(390, 10, 1.45, extra) + at(170, 26, 1.2, bird()) : scenes[n], 'scene-s'); },
-    walk: function () { var t = ''; for (var i = 0; i < 4; i++) t += at(22 + i * 38, 100 + (i % 2) * 6, .55, paw); return svg(300, 126, '<path d="M0 121H300"/>' + t + at(192, 16, .86, bearBack)); },
-    party: function () { return svg(620, 246, '<path d="M0 238Q160 226 310 236t310 0"/>' + at(232, 4, 1, moroz) + at(90, 118, 1, bear()) + at(8, 160, 1.15, bird()) + at(590, 118, 1.02, deer, true) + at(400, 138, 1, robot), 'party'); },
-    small: function (n) { var g = {1: at(6, 8, 1.2, ICONS.bird), 0: at(8, 6, .62, bear())}; return svg(80, 88, g[n % 2]); },
+    scene: function (n) { return figSvg(n === 2 ? 'walk' : 's' + n, 'scene-s'); },
+    walk: function () { return figSvg('walk'); },
+    walkOld: function () { var t = ''; for (var i = 0; i < 4; i++) t += at(22 + i * 38, 100 + (i % 2) * 6, .55, paw); return svg(300, 126, '<path d="M0 121H300"/>' + t + at(192, 16, .86, bearBack)); },
+    party: function () { return figSvg('party', 'party'); },
+    partyOld: function () { return svg(620, 246, '<path d="M0 238Q160 226 310 236t310 0"/>' + at(232, 4, 1, moroz) + at(90, 118, 1, bear()) + at(8, 160, 1.15, bird()) + at(590, 118, 1.02, deer, true) + at(400, 138, 1, robot), 'party'); },
+    small: function (n) { return svg(80, 88, at(6, 8, 1.2, bird())); },
     bird: function () { return svg(64, 66, bird()); },
     stampMail: function () {
       var p = '', i; for (i = 0; i < 8; i++) p += '<circle class="w" cx="' + (6 + i * 12) + '" cy="4" r="4" stroke-width="1.6"/><circle class="w" cx="' + (6 + i * 12) + '" cy="112" r="4" stroke-width="1.6"/>';
       return svg(190, 130, '<path class="w" d="M4 4h88v108H4z" stroke-width="2"/>' + p + '<path class="f" d="M12 14h72v88H12z" stroke-width="2"/>' + at(18, 26, .94, bird()) + '<text x="48" y="99" text-anchor="middle" class="st">1 шишка</text><circle cx="126" cy="66" r="48" stroke-width="2.4" /><circle cx="126" cy="66" r="31" stroke-width="1.8"/><path id="arcp" d="M88 66a38 38 0 0 1 76 0" stroke="none"/><text class="st" x="126" y="32" text-anchor="middle">тайная</text><text class="st" x="126" y="109" text-anchor="middle">почта</text><text class="st b" x="126" y="64" text-anchor="middle">31</text><text class="st" x="126" y="80" text-anchor="middle">декабря</text><path d="M170 46q8-6 16 0M173 60q7-6 14 0M173 74q7-6 14 0" stroke-width="2"/>', 'mail');
     },
+    sign: function () { return '<span class="hand">Дед Мороз<svg viewBox="0 0 120 16" aria-hidden="true"><path d="M2 9C30 15 70 2 118 7M86 4c6 6 14 8 22 5"/></svg></span>'; },
     foot: function () { return svg(40, 34, '<path d="M20 30V8M20 18L6 6M20 18L34 6M20 30l-5 3" stroke-width="3"/>', 'birdfoot'); },
     cap: function () { // снежная шапка с сосульками
       var d = 'M0 0H700V13', x = 700; var h = [10, 15, 9, 24, 11, 14, 9, 13, 20, 10, 14, 9, 12, 26]; h.forEach(function (v) { x -= 50; d += 'Q' + (x + 25) + ' ' + (v + 14) + ' ' + x + ' ' + (v > 18 ? 14 : 11); }); return svg(700, 34, '<path class="w" d="' + d + 'Z"/>', 'cap').replace('viewBox', 'preserveAspectRatio="none" viewBox');
