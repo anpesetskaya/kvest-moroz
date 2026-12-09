@@ -5,5 +5,5 @@ var CONFIG = {
   demo: true,
   prices: {one: 490, team: 690, code: 390, pack: 30},
   contact: '',         /* почта или ссылка для компаний */
-  feedback: 'dazzzzie' /* Telegram, куда пишут отзывы, когда сервера нет */
+  feedback: 'kvest_moroz_help' /* Telegram, куда пишут отзывы, когда сервера нет */
 };
