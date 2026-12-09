@@ -21,7 +21,7 @@ const made = {
   '/data/places.js': `var PLACES=${JSON.stringify(pub)};`,
   '/js/engine.js': `var Engine={place:{},ABC:${JSON.stringify(Engine.ABC)}};PLACES.forEach(function(p){Engine.place[p.id]=p});`
 };
-const FILES = ['/index.html', '/sw.js', '/css/fonts.css', '/css/app.css', '/data/tasks.js', '/data/theme-newyear.js', '/data/examples.js', '/js/icons.js', '/js/art.js', '/js/view.js', '/js/pdf.js', '/js/api.js', '/js/app.js'];
+const FILES = ['/index.html', '/sw.js', '/css/fonts.css', '/css/app.css', '/data/tasks.js', '/data/theme-newyear.js', '/data/examples.js', '/js/icons.js', '/js/figart.js', '/js/art.js', '/js/view.js', '/js/pdf.js', '/js/api.js', '/js/app.js'];
 const MIME = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'};
 const HEAD = {'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-cache', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:"};
 
