@@ -5,7 +5,7 @@
   if (inClaude && window.claude.use) window.claude.use('downloads').then(function (d) { downloads = d; }).catch(function () {});
 
   var blank = function () { return {n: 1, kids: [0, 1, 2, 3].map(function () { return {name: '', band: 0}; }), interests: [], pet: '', petKind: 'cat', printer: null, len: 8, lenSet: false, gifts: 'one', big: false, places: [], gift: '', first: '', praise: {ids: [], text: ''}}; };
-  var F = blank(), S = {screen: 'home', raw: null, words: {}, quest: null, token: '', seed: 1, example: '', tab: 'cheat', tried: false, play: -1, hint: false, answer: false, opened: 0, gate: false, arm: '', fail: '', auto: false, done: false, start: 0, code: '', codeErr: ''};
+  var F = blank(), S = {screen: 'home', raw: null, words: {}, quest: null, token: '', seed: 1, example: '', tab: 'cheat', tried: false, play: -1, hint: false, answer: false, opened: 0, gate: false, arm: '', fail: '', auto: false, done: false, start: 0, code: '', codeErr: '', fb: {rate: '', age: '', text: '', contact: ''}, fbSent: false, fbFrom: 'home'};
 
   /* ---------- мелочи ---------- */
   function rub(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' ₽'; }
@@ -110,12 +110,24 @@
       if (t === 'print') { var sh = View.sheets(q); b = '<p>Листов A4: ' + sh.length + '. Чёрно-белой печати достаточно.' + (q.kids.length < 3 ? ' Карточки разрежьте по пунктиру.' : ' Карточка занимает целый лист, чтобы всем хватило места.') + '</p><p class="small">Комплект ' + q.id + '. Этот номер напечатан на шпаргалке: так видно, что листы и телефон от одного квеста.</p><p><button class="btn wide" data-act="pdf">Скачать PDF</button></p>' + (inClaude ? '' : '<p><button class="btn alt wide" data-act="print">Напечатать сразу</button></p>') + '<div class="sheets">' + sh.map(function (s) { return '<div class="pw">' + s + '</div>'; }).join('') + '</div>'; }
       if (t === 'copy') b = '<p>Перепишите крупно, печатными буквами. Одна бумажка на одну карточку.</p><p><button class="btn alt wide" data-act="copy">Скопировать всё</button></p><div class="stack"><div class="copyc"><h3>Письмо</h3>' + esc(letterText(q)) + '</div>' + q.cards.map(function (c) { return '<div class="copyc"><h3>№ ' + c.n + '</h3><div class="g">' + esc(View.text(c, q)) + '</div></div>'; }).join('') + '</div>';
       return shell(['home', 'На главную'], q.team ? 'Дело команды' : 'Дело: ' + esc(q.kids[0].name), (S.example ? '<div class="ribbon">Готовый пример: ' + esc(S.example) + '</div>' : '') +
-        (S.done ? '<div class="donebox"><h2>Подарок найден!</h2><p>Если игра удалась, порадуйте знакомых с детьми.</p><button class="btn wide" data-act="friends">Сделать квест для друзей</button><button class="link" data-act="link">Скопировать ссылку на сайт</button></div>' : '<h2>' + (S.example ? 'Так выглядит весь квест' : 'Проверьте маршрут и играйте') + '</h2>') +
+        (S.done ? '<div class="donebox"><h2>Подарок найден!</h2><p>Если игра удалась, порадуйте знакомых с детьми.</p><button class="btn wide" data-act="friends">Сделать квест для друзей</button><button class="link" data-act="link">Скопировать ссылку на сайт</button><button class="link" data-go="feedback">Рассказать, как прошло</button></div>' : '<h2>' + (S.example ? 'Так выглядит весь квест' : 'Проверьте маршрут и играйте') + '</h2>') +
         '<p style="margin-top:16px"><button class="btn ' + (S.done ? 'alt ' : '') + 'wide" data-act="play">' + (S.start > 0 ? 'Продолжить игру с карточки № ' + S.start : S.done ? 'Сыграть ещё раз' : 'Передать телефон ребёнку') + '</button></p><p class="small">В игре ребёнок не видит ответы, цену и место подарка. Выйти может взрослый: удерживайте кнопку «Взрослым».</p>' +
         '<div class="tabs" role="group" aria-label="Части квеста">' + tabs.map(function (x) { return '<button data-tab="' + x[0] + '" aria-pressed="' + (t === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + b +
         (S.example ? '<div class="go"><button class="btn wide" data-act="new">Собрать свой квест</button></div>' :
           '<div class="go"><h3>Квест сохранён на этом устройстве</h3><p class="small" style="margin-top:6px">' + (inClaude ? 'В этом просмотре он переживёт обновление страницы. Работа без интернета включится на своём сайте.' : 'Откроется после обновления страницы и без интернета.') + ' Через ' + DAYS + ' дней удалится сам.</p><button class="btn alt wide" data-act="forget">' + (S.arm === 'forget' ? 'Точно удалить? Нажмите ещё раз' : 'Удалить анкету и квест') + '</button>' +
           '<button class="link" data-act="move">' + (S.arm === 'move' ? 'Точно? Маршрут соберётся заново, напечатанное не подойдёт. Нажмите ещё раз' : 'Поменять места или анкету') + '</button></div>'));
+    },
+    feedback: function () {
+      var f = S.fb, rates = [['good', 'Понравилось'], ['ok', 'Нормально'], ['bad', 'Не очень']], tg = CONFIG.feedback, remote = !!CONFIG.api;
+      if (S.fbSent) return shell([S.fbFrom, 'Назад'], 'Обратная связь', '<h2>Спасибо!</h2><p>' + (remote ? 'Отзыв получен. Мы читаем каждый.' : 'Если чат не открылся, напишите в Telegram: <b>@' + esc(tg) + '</b>. Текст уже скопирован, его можно просто вставить.') + '</p>' +
+        (!remote && tg ? '<p><a class="btn wide" href="https://t.me/' + esc(tg) + '" target="_blank" rel="noopener">Открыть чат в Telegram</a></p>' : '') + '<p><button class="btn alt wide" data-go="' + S.fbFrom + '">' + (S.fbFrom === 'result' ? 'Вернуться к квесту' : 'На главную') + '</button></p>');
+      return shell([S.fbFrom, 'Назад'], 'Обратная связь', '<h2>Как вам квест?</h2><p>Расскажите, что получилось, где ребёнок застрял, чего не хватило. Так мы сделаем следующий квест лучше. Можно коротко.</p>' +
+        '<fieldset><legend class="lab">Общее впечатление</legend>' + seg('fbRate', rates, f.rate) + '</fieldset>' +
+        '<label class="lab" for="fbage">Сколько лет детям <span class="small">(необязательно)</span></label><input type="text" id="fbage" maxlength="40" inputmode="text" placeholder="например, 5 и 8" value="' + esc(f.age) + '">' +
+        '<label class="lab" for="fbtext">Что понравилось и что пошло не так</label><textarea id="fbtext" rows="5" maxlength="2000" placeholder="Застряли на карточке № 4: не поняли шифр">' + esc(f.text) + '</textarea>' +
+        '<label class="lab" for="fbcontact">Как вам ответить <span class="small">(необязательно)</span></label><input type="text" id="fbcontact" maxlength="120" placeholder="Telegram или почта" value="' + esc(f.contact) + '">' +
+        err(!f.rate && !f.text.trim(), 'Выберите оценку или напишите пару слов.') +
+        '<p class="small">Имя ребёнка писать не нужно.</p><div class="go"><button class="btn wide" data-act="fbsend">' + (remote ? 'Отправить' : 'Отправить в Telegram') + '</button>' + (remote ? '' : '<p class="small" style="margin-top:10px">Откроется чат, текст скопируется сам: останется вставить и отправить.</p>') + '</div>');
     },
     companies: function () {
       var sum = PR.code * PR.pack;
@@ -287,13 +299,30 @@
     stop: function () { var N = S.quest.steps.length; S.start = S.play > 0 && S.play < N ? S.play : 0; S.play = -1; S.gate = false; renderPlay(); render(); scrollTo(0, 0); },
     pdf: function (b) { saveFile(b, 'kvest.pdf', function (btn) { return Pdf.make(View.sheets(S.quest), function (i, n) { btn.textContent = 'Готовим лист ' + i + ' из ' + n; }); }); },
     print: function () { $('#print').innerHTML = View.sheets(S.quest).join(''); window.print(); },
+    fbsend: async function (b) {
+      var f = S.fb; S.tried = true; if (!f.rate && !f.text.trim()) return showErr();
+      var label = {good: 'Понравилось', ok: 'Нормально', bad: 'Не очень'}[f.rate] || '';
+      var msg = 'Отзыв о квесте «Секретный агент Деда Мороза»' + (label ? '\nВпечатление: ' + label : '') + (f.age.trim() ? '\nВозраст детей: ' + f.age.trim() : '') + (f.text.trim() ? '\n\n' + f.text.trim() : '') + (f.contact.trim() ? '\n\nКонтакт: ' + f.contact.trim() : '');
+      if (CONFIG.api) {
+        await work(b, 'Отправляем…', async function () {
+          try { await Api.feedback({rate: f.rate, age: f.age, text: f.text, contact: f.contact}); } catch (e) { toast(e.message || 'Не отправилось. Попробуйте ещё раз.'); return; }
+          S.fbSent = true; S.fb = {rate: '', age: '', text: '', contact: ''}; S.tried = false; render(); scrollTo(0, 0);
+        });
+        return;
+      }
+      try { await navigator.clipboard.writeText(msg); } catch (e) {}
+      Api.track('feedback');
+      var url = 'https://t.me/' + CONFIG.feedback, tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank', 'noopener');
+      S.fbSent = true; S.tried = false; render(); scrollTo(0, 0);
+    },
     copy: function () { var q = S.quest; copy(letterText(q) + q.cards.map(function (c) { return '\n\n№ ' + c.n + '\n' + View.text(c, q); }).join(''), 'Скопировано'); }
   };
   function toggle(a, v, max) { var i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else if (a.length < max) a.push(v); else toast('Хватит ' + (max === 2 ? 'двух' : 'трёх') + '. Снимите что-нибудь, чтобы выбрать другое.'); }
   var sets = {
     n: function (v) { F.n = +v; }, gifts: function (v) { F.gifts = v; }, big: function (v) { F.big = v === '1'; }, petKind: function (v) { F.petKind = v; }, printer: function (v) { F.printer = v === '1'; },
     len: function (v) { F.len = +v; F.lenSet = true; if (F.places.length > F.len) { F.places = F.places.slice(0, F.len); toast('Оставили первые ' + F.len); } },
-    like: function (v) { toggle(F.interests, v, 2); }, praise: function (v) { toggle(F.praise.ids, v, 3); }
+    like: function (v) { toggle(F.interests, v, 2); }, fbRate: function (v) { S.fb.rate = S.fb.rate === v ? '' : v; }, praise: function (v) { toggle(F.praise.ids, v, 3); }
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return; var d = b.dataset, id = b.id;
@@ -303,6 +332,7 @@
     if (d.swap) return change('swap', +d.swap, b);
     if (d.drop) return change('drop', +d.drop, b);
     if (d.ex) return example(d.ex);
+    if (d.go === 'feedback') { S.fbFrom = S.screen === 'feedback' ? S.fbFrom : (S.screen === 'result' ? 'result' : 'home'); S.fbSent = false; S.tried = false; }
     if (d.go) { if (d.go === 'home' || d.go === 'companies') { S.example = ''; try { history.replaceState(null, '', d.go === 'companies' ? '#companies' : location.pathname); } catch (x) {} } if (d.go === 'pay') Api.track('pay_open'); return go(d.go); }
     if (d.tab) { S.tab = d.tab; render(); return; }
     if (d.set && /^band/.test(d.set)) F.kids[+d.set.slice(4)].band = +d.v;
@@ -314,6 +344,7 @@
   });
   document.addEventListener('input', function (e) {
     var t = e.target; if (t.dataset.name) F.kids[+t.dataset.name].name = t.value;
+    if (t.id === 'fbage') S.fb.age = t.value; if (t.id === 'fbtext') S.fb.text = t.value; if (t.id === 'fbcontact') S.fb.contact = t.value;
     if (t.id === 'own') F.praise.text = t.value; if (t.id === 'code') S.code = t.value;
     if (t.id === 'pet') { F.pet = t.value; $('#petkind').hidden = !clean(t.value); }
     draft();
@@ -325,7 +356,7 @@
   document.addEventListener('keydown', function (e) { if (e.target.id === 'slides' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); onbGo(onbIndex() + (e.key === 'ArrowRight' ? 1 : -1)); } });
   addEventListener('resize', onbSync);
   document.addEventListener('contextmenu', function (e) { if (e.target.closest('[data-gate]')) e.preventDefault(); });
-  addEventListener('hashchange', function () { if (location.hash === '#companies') { S.example = ''; go('companies'); } });
+  addEventListener('hashchange', function () { if (location.hash === '#companies') { S.example = ''; go('companies'); } if (location.hash === '#feedback') { S.fbFrom = 'home'; S.fbSent = false; go('feedback'); } });
 
   var SAMPLE = '';
   Api.example('misha').then(function (q) { SAMPLEQ = q; fillPhones(); q.cards.forEach(function (c) { if (!SAMPLE && c.type === 'letters') SAMPLE = View.card(c, q); }); if (S.screen === 'home') $('#sample').innerHTML = SAMPLE; }).catch(function () {});
@@ -335,6 +366,7 @@
 
   var old = kept(), d = box('tab');
   if (location.hash === '#companies') S.screen = 'companies';
+  else if (location.hash === '#feedback') S.screen = 'feedback';
   else if (location.hash === '#example') { render(); return example('misha'); }
   else if (old && old.play >= 0) return resume(old);         // посреди игры ребёнок сразу попадает на свою карточку, а не к ответам
   else if (d && d.screen) { F = d.form; S.screen = d.screen; }

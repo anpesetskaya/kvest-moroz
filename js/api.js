@@ -28,6 +28,7 @@ var Api = (function () {
     pay: async function (kids) { return remote ? (await call('/pay', {team: kids > 1})).token : 'demo'; },
     redeem: async function (code, key) { if (!remote) throw new Error('Коды проверяет сервер, а это демо без сервера. Откройте квест демо-кнопкой выше.'); return (await call('/redeem', {code: code, key: key})).token; },
     /* только название шага, без имени, анкеты и идентификатора человека */
+    feedback: async function (f) { if (!remote) return false; await call('/feedback', f); return true; },
     track: function (name) { if (remote) call('/event', {name: name}).catch(function () {}); }
   };
 })();
