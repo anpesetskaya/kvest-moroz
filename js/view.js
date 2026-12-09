@@ -49,12 +49,12 @@ var View = (function () {
   }
   function route(s, N) {
     var left = N - s.n, w = left === 1 ? 'карточка' : left < 5 ? 'карточки' : 'карточек';
-    return '<span class="route"><span class="prog" aria-hidden="true"><i style="width:' + Math.round(s.n / N * 100) + '%"></i></span><span class="rt">' + (left ? 'До подарка ещё ' + left + ' ' + w : 'Последняя! Дальше тайник') + '</span></span>';
+    return '<div class="route"><span class="rt">' + (left ? 'До подарка ещё ' + left + ' ' + w : 'Последняя! Дальше тайник') + '</span><span class="prog" aria-hidden="true"><i style="width:' + Math.round(s.n / N * 100) + '%"></i></span></div>';
   }
   function counts(s, id) { return s.parts.some(function (p) { return p.task.blocks.some(function (b) { return b.b === 'many' && b.items.indexOf(id) >= 0; }); }); }
   function card(s, q) {
     var pic = s.pic && !counts(s, s.pic) ? ICONS[s.pic] : '';
-    return '<article class="card"><div class="cin">' + ART.cap() + '<div class="chead"><div class="num">№ ' + s.n + '</div><div class="t">' + THEME.tasks[s.type] + route(s, q.total) + '</div><div class="stamp">' + s.stamp + '</div></div>' +
+    return '<article class="card"><div class="cin">' + ART.cap() + '<div class="chead"><div class="num">№ ' + s.n + '</div><div class="t">' + THEME.tasks[s.type] + '</div><div class="stamp">' + s.stamp + '</div></div>' + route(s, q.total) +
       '<div class="cbody"><div class="joke">' + ART.bird() + '<p class="line">' + esc(s.line) + '</p></div>' + body(s, q) + foot(s, q) + (s.clue ? '<div class="clue1">Улика<b>' + s.clue + '</b></div>' : '') + '<div class="scenebox">' + ART.scene(counts(s, 'paw') && s.scene === 2 || counts(s, 'robot') && s.scene === 7 ? 3 : s.scene, pic) + '</div></div></div></article>';
   }
   function letter(q) {
