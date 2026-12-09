@@ -47,7 +47,10 @@ var View = (function () {
     var o = (s.owner ? 'Ищите вещь агента: ' + esc(s.owner) + '. ' : '');
     return q.team ? '<p class="join">' + s.join.replace(/[<>&]/g, '') + ' ' + o + (s.finder && !s.last ? '<span>Следующую карточку достаёт ' + esc(s.finder) + '.</span>' : '') + '</p>' : '';
   }
-  function route(s, N) { for (var i = 1, o = ''; i <= N; i++) o += icon('step', i <= s.n ? 'on' : ''); return '<span class="route" role="img" aria-label="Карточка ' + s.n + ' из ' + N + '">' + o + ART.mitten() + '</span>'; }
+  function route(s, N) {
+    var left = N - s.n, w = left === 1 ? 'карточка' : left < 5 ? 'карточки' : 'карточек';
+    return '<span class="route"><span class="prog" aria-hidden="true"><i style="width:' + Math.round(s.n / N * 100) + '%"></i></span><span class="rt">' + (left ? 'До подарка ещё ' + left + ' ' + w : 'Последняя! Дальше тайник') + '</span></span>';
+  }
   function counts(s, id) { return s.parts.some(function (p) { return p.task.blocks.some(function (b) { return b.b === 'many' && b.items.indexOf(id) >= 0; }); }); }
   function card(s, q) {
     var pic = s.pic && !counts(s, s.pic) ? ICONS[s.pic] : '';
