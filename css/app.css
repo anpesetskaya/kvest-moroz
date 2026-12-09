@@ -116,7 +116,8 @@ fieldset{border:0;padding:0;margin:26px 0 0}
 legend,.lab{font-weight:700;font-size:18px;padding:0;margin-bottom:8px;display:block}
 legend span,.lab span{font-weight:400;color:var(--soft);font-size:15px}
 input[type=text]{width:100%;min-height:54px;border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-size:18px;background:#fff}
-input::placeholder{color:#6d828b}
+textarea{width:100%;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font:inherit;font-size:18px;background:#fff;resize:vertical;min-height:130px}
+input::placeholder,textarea::placeholder{color:#6d828b}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{flex:1 1 130px;min-height:54px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:600;padding:8px 12px}
 .seg.ages button{flex:1 1 40%}
