@@ -85,7 +85,7 @@ a.link{display:inline-flex;align-items:center;min-height:44px;color:inherit;font
 .sic{display:flex;gap:3px;align-items:flex-end}.sic i{width:3px;background:#fff;border-radius:1px}.sic i:nth-child(1){height:5px}.sic i:nth-child(2){height:7px}.sic i:nth-child(3){height:9px}
 .sx{width:375px;transform:scale(.64);transform-origin:0 0;padding:52px 12px 20px;color:var(--ink)}
 .sx.light{background:#fff;min-height:790px}.screen.light,.screen.light .sbar{background:#fff;color:var(--ink)}.screen.light .sic i{background:var(--ink)}
-.sx .garland{display:none}.sx .chead{gap:8px;padding-inline:10px}.sx .num{font-size:27px}.sx .stamp{font-size:11.5px;padding:5px 6px;max-width:88px}.sx .cbody{padding-inline:12px}.sx .route .ic{font-size:11px}.sx .route .art-s{width:16px;margin-left:2px}.sx .scenebox{overflow:hidden;margin:14px -12px -14px}
+.sx .garland{display:none}.sx .chead{gap:8px;padding-inline:10px}.sx .num{font-size:27px}.sx .stamp{font-size:11.5px;padding:5px 6px;max-width:88px}.sx .cbody{padding-inline:12px}.sx .route,:is(.stack,#play,#sample) .route{font-size:11.5px;gap:5px}.sx .route .prog{width:40px}.sx .scenebox{overflow:hidden;margin:14px -12px -14px}
 .sx .spots{grid-template-columns:repeat(3,minmax(0,1fr))}.sx .spot{min-height:100px}
 .sx .pt{font:400 30px/1.1 Dela,sans-serif;margin:6px 4px 6px}.sx .pp{margin:0 4px 14px;font-size:17px}
 .sx .count{position:static;padding:0 4px 12px}
@@ -173,9 +173,8 @@ ol.prep{padding-left:1.4em;margin:10px 0}ol.prep li{margin:6px 0}
 .chead{display:flex;align-items:center;gap:12px;padding:24px 14px 6px}
 .chead .num{font-family:Dela;font-size:34px;line-height:1;white-space:nowrap}
 .chead .t{font-weight:700;line-height:1.2;flex:1}
-.route{display:flex;align-items:center;gap:1px;margin-top:4px}
-.route .ic{font-size:15px;transform:rotate(80deg)}.route .ic .k{fill:#fff;stroke-width:4}.route .ic.on .k{fill:var(--ink)}
-.route .art-s{width:20px;margin-left:5px}
+.route{display:flex;align-items:center;gap:8px;margin-top:5px;font-weight:600;font-size:13px;line-height:1.1;white-space:nowrap}
+.route .prog{display:block;width:64px;height:10px;min-height:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;flex:none}.route .prog i{display:block;height:100%;background:var(--red)}
 .stamp{font-family:Dela;font-size:13px;line-height:1.1;color:var(--red);border:2.5px solid var(--red);border-radius:6px;padding:6px 8px;transform:rotate(-5deg);text-align:center;max-width:118px}
 .cbody{padding:6px 16px 14px;position:relative}
 .joke{display:flex;gap:12px;align-items:flex-end;margin-bottom:14px}
@@ -245,7 +244,7 @@ td b{display:block}
 .copyc h3{margin-bottom:8px}
 .copyc .g{font-size:20px;font-weight:600}
 
-@media(max-width:480px){.night .folder{padding:12px 8px}.paper{padding:20px 13px}.spot{font-size:13px;padding-inline:2px}.tabs button{flex:1 1 auto;font-size:14px;padding:6px 2px}:is(.stack,#play,#sample) .chead{gap:8px;padding-inline:10px}:is(.stack,#play,#sample) .num{font-size:27px}:is(.stack,#play,#sample) .stamp{font-size:11.5px;padding:5px 6px;max-width:88px}:is(.stack,#play,#sample) .cbody{padding-inline:12px}:is(.stack,#play,#sample) .route .ic{font-size:11px}:is(.stack,#play,#sample) .route .art-s{width:16px;margin-left:2px}#play .tracks{gap:2px}#play .tracks .ic{font-size:20px}}
+@media(max-width:480px){.night .folder{padding:12px 8px}.paper{padding:20px 13px}.spot{font-size:13px;padding-inline:2px}.tabs button{flex:1 1 auto;font-size:14px;padding:6px 2px}:is(.stack,#play,#sample) .chead{gap:8px;padding-inline:10px}:is(.stack,#play,#sample) .num{font-size:27px}:is(.stack,#play,#sample) .stamp{font-size:11.5px;padding:5px 6px;max-width:88px}:is(.stack,#play,#sample) .cbody{padding-inline:12px}#play .tracks{gap:2px}#play .tracks .ic{font-size:20px}}
 /* листы A4 */
 .sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .pw{position:relative;aspect-ratio:794/1123;overflow:hidden;border:2px solid var(--ink);background:#fff}
