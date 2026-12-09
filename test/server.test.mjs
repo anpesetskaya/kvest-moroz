@@ -1,0 +1,27 @@
+/* node test/server.test.mjs — сервер без демо-оплаты: можно ли получить квест не заплатив */
+import {spawn} from 'node:child_process'; import {rmSync} from 'node:fs'; import {openDb, makeCodes, issue} from '../server/store.mjs';
+const DB = '/tmp/quest-test.sqlite'; for (const x of ['', '-wal', '-shm']) rmSync(DB + x, {force: true});
+const db = openDb(DB), codes = makeCodes(db, 30, 'Тест'), one = issue(db, false, 'test');
+const s = spawn('node', ['server/server.mjs'], {env: {...process.env, PORT: '8299', DB, DEMO: ''}}); await new Promise(r => s.stdout.once('data', r));
+let ok = 0, bad = 0; const t = (n, c, i) => { c ? ok++ : (bad++, console.log('НЕ ПРОШЛО', n, i ?? '')); };
+const post = async (p, b) => { const r = await fetch('http://localhost:8299/api/' + p, {method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b)}); return {s: r.status, j: await r.json()}; };
+const input = {kids: [{name: 'Миша', band: 7}], interests: [], printer: false, places: ['table', 'pillow', 'boot', 'books', 'fridge', 'sofa'], gift: 'tree', seed: 5}, two = {...input, kids: [{band: 5}, {band: 7}]};
+let r = await post('preview', {input}); t('начало отдаёт 2 карточки', r.s === 200 && r.j.quest.steps.length === 3 && r.j.quest.cards.length === 2); t('маршрут и место подарка скрыты', !r.j.quest.path.length && !JSON.stringify(r.j.quest.steps).includes('"tree"')); t('сервер не возвращает имя', !JSON.stringify(r.j).includes('Миша'));
+for (const token of [undefined, '', 'demo', 'x'.repeat(64), {}, null]) t('без доступа не отдаёт', (await post('quest', {token, input})).s === 402, token);
+t('демо-оплата выключена', (await post('pay', {})).s === 501);
+t('оплаченный доступ работает', (r = await post('quest', {token: one, input})).s === 200 && r.j.quest.steps.length === 7); const q = r.j.quest;
+t('доступ на одного не открывает двоих', (await post('quest', {token: one, input: two})).s === 402);
+t('правка без доступа', (await post('edit', {quest: q, op: 'swap', n: 2})).s === 402); t('правка с доступом', (await post('edit', {token: one, quest: q, op: 'swap', n: 2})).s === 200);
+const broken = structuredClone(q); broken.steps[2].to = 'cup'; t('сломанный квест не выдаётся', (await post('edit', {token: one, quest: broken, op: 'swap', n: 2})).s === 422);
+t('мало мест: понятная ошибка', (r = await post('preview', {input: {...input, places: ['table']}})).s === 422 && /от 5 до 8/.test(r.j.error), r.j);
+const keys = Array.from({length: 8}, (_, i) => String(i).repeat(32)), race = await Promise.all(keys.map(key => post('redeem', {code: codes[0], key})));
+t('код сработал ровно у одного из восьми одновременно', race.filter(x => x.s === 200).length === 1 && race.filter(x => x.s === 409).length === 7, race.map(x => x.s));
+const win = race.findIndex(x => x.s === 200); t('повтор с того же телефона', (r = await post('redeem', {code: codes[0], key: keys[win]})).s === 200 && r.j.token === race[win].j.token);
+t('по коду можно команду', (await post('quest', {token: race[win].j.token, input: two})).s === 200);
+await post('redeem', {code: 'AAAAAAAAAA', key: keys[0]}); t('перебор кодов тормозится', (await post('redeem', {code: 'AAAAAAAAAB', key: keys[0]})).s === 429);
+for (let i = 0; i < 20; i++) r = await post('quest', {token: one, input}); t('один доступ не плодит бесконечно квесты', r.s === 429);
+t('мусор', (await post('quest', '{{{')).s === 400 && (await post('constructor', {})).s === 404);
+await post('event', {name: 'letter_created'}); await post('event', {name: 'Миша, 7 лет'}); const ev = db.prepare('SELECT name FROM counts').all().map(x => x.name); t('в счётчики попадают только названия шагов', ev.includes('letter_created') && !ev.some(x => /Миша/.test(x)), ev);
+for (const p of ['/server/data.sqlite', '/server/server.mjs', '/../server/store.mjs', '/test/test.js', '/README.md']) t('закрытый файл ' + p, (await fetch('http://localhost:8299' + p)).status === 404);
+const pl = await (await fetch('http://localhost:8299/data/places.js')).text(), en = await (await fetch('http://localhost:8299/js/engine.js')).text(); t('загадки и движок не отдаются в браузер', !pl.includes('Моль считает') && !en.includes('compose'));
+s.kill(); console.log('Сервер: прошло', ok, 'не прошло', bad, '| кодов создано', codes.length, 'пример', codes[1].replace(/.(?=.{3})/g, '•')); process.exit(bad ? 1 : 0);
