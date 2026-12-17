@@ -225,7 +225,7 @@ ol.prep{padding-left:1.4em;margin:10px 0}ol.prep li{margin:6px 0}
 .clue{border:3px solid var(--ink);border-radius:12px;padding:14px;background:#fff;box-shadow:5px 5px 0 var(--ice);margin-top:14px}
 .clue>b{display:block;margin-bottom:6px;font:400 18px Dela,sans-serif}.clue .solo .q{margin:0}
 .sign{margin:0;font-weight:700;font-size:16px;line-height:1.7}.sign .art-s{display:inline-block;width:24px;vertical-align:middle;transform:rotate(-12deg)}
-.lend{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:14px}.lend>.art-s{width:min(55%,260px)}
+.lend{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:14px}.lend>.art-s{width:min(55%,260px);overflow:hidden}
 .diploma{position:relative;background:#fff;border-radius:6px;color:var(--ink);text-align:center;border:3px solid var(--ink)}
 .garland{position:absolute;inset:0;width:100%;height:100%}.main .garland,#play .garland{display:none}
 .din{position:relative;padding:24px 18px}
