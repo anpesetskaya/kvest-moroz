@@ -8,7 +8,8 @@
   var F = blank(), S = {screen: 'home', raw: null, words: {}, quest: null, token: '', seed: 1, example: '', tab: 'cheat', tried: false, play: -1, hint: false, answer: false, opened: 0, gate: false, arm: '', fail: '', auto: false, done: false, start: 0, code: '', codeErr: '', fb: {rate: '', age: '', text: '', contact: ''}, fbSent: false, fbFrom: 'home'};
 
   /* ---------- мелочи ---------- */
-  function rub(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' ₽'; }
+  function rub(n) { var s = (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0).replace('.', ','); return s.replace(/\B(?=(\d{3})+(,|$))/g, ' ') + ' BYN'; }
+  function rur(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' ₽'; }
   function price() { return rub(F.n > 1 ? PR.team : PR.one); }
   function clean(s, n) { return s.replace(/[⟦⟧]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 16); }
   function toast(t) { document.querySelectorAll('.toast').forEach(function (x) { x.remove(); }); var e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); setTimeout(function () { e.remove(); }, 3600); }
@@ -101,7 +102,7 @@
     },
     pay: function () {
       var demo = !Api.remote || CONFIG.demo;
-      return shell(['preview', 'Назад к началу квеста'], 'Касса', '<h2>Весь квест ' + ['для одного ребёнка', 'для двоих', 'для троих', 'для четверых'][F.n - 1] + '</h2><div class="sum">' + price() + '</div><p>Один платёж, без подписки.</p>' +
+      return shell(['preview', 'Назад к началу квеста'], 'Касса', '<h2>Весь квест ' + ['для одного ребёнка', 'для двоих', 'для троих', 'для четверых'][F.n - 1] + '</h2><div class="sum">' + price() + '</div><p>Один платёж, без подписки. Из России: ' + rur(F.n > 1 ? PR.teamRub : PR.oneRub) + '.</p>' +
         '<ul class="plain"><li>' + icon('books') + 'Письмо и ' + F.len + ' карточек</li><li>' + icon('check') + 'Шпаргалка: куда положить, ответы, подсказки, что делать, если игра застряла</li><li>' + icon('plus') + 'Любое задание можно заменить или убрать</li><li>' + icon('star') + (F.n > 1 ? 'Именной диплом каждому' : 'Именной диплом') + '</li><li>' + icon('door') + (F.printer ? 'PDF для печати на A4 и игра с телефона' : 'Игра с телефона и текст, чтобы переписать от руки') + '</li></ul>' +
         (demo ? '<div class="demo"><b>Демо. Оплата не подключена.</b><br>Деньги не списываются, данные карты не нужны. Кнопка ниже просто открывает результат.</div><button class="btn wide" data-act="paid">Открыть квест (демо)</button>' : '<div class="demo"><b>Оплата картой ещё не подключена.</b><br>Сейчас квест можно открыть по коду.</div>') +
         '<fieldset><label class="lab" for="code">Есть код от компании?</label><div class="codebox"><input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="ABCDE-FGHJK" value="' + esc(S.code) + '"><button class="btn alt" data-act="redeem">Применить</button></div>' + (S.codeErr ? '<p class="err" role="alert">' + esc(S.codeErr) + '</p>' : '') + '</fieldset>');
@@ -109,7 +110,7 @@
     result: function () {
       var q = S.quest, tabs = [['cheat', 'Шпаргалка'], ['cards', 'Карточки'], q.printer ? ['print', 'Печать'] : ['copy', 'Переписать']], t = S.tab, b = '', live = !S.example;
       if (t === 'cheat') b = '<h3>Что сделать до игры</h3>' + View.prep(q) + '<div class="okline">' + icon('check') + '<span>Маршрут проверен: каждая загадка ведёт в одно место, последняя к подарку</span></div>' + (live ? '<p class="small">Задание не подходит? Замените или уберите его. Остальные карточки останутся на месте, проверка пройдёт заново.</p>' : '') + View.cheat(q, live) + View.trouble(q);
-      if (t === 'cards') b = '<div class="stack">' + View.letter(q) + q.cards.map(function (c) { return View.card(c, q); }).join('') + View.diplomas(q).join('') + '</div>';
+      if (t === 'cards') b = (q.printer || S.example ? '' : '<p><button class="btn alt wide" data-act="pdf">Скачать PDF</button></p>') + '<div class="stack">' + View.letter(q) + q.cards.map(function (c) { return View.card(c, q); }).join('') + View.diplomas(q).join('') + '</div>';
       if (t === 'print') { var sh = View.sheets(q); b = '<p>Листов A4: ' + sh.length + '. Чёрно-белой печати достаточно.' + (q.kids.length < 3 ? ' Карточки разрежьте по пунктиру.' : ' Карточка занимает целый лист, чтобы всем хватило места.') + '</p><p class="small">Комплект ' + q.id + '. Этот номер напечатан на шпаргалке: так видно, что листы и телефон от одного квеста.</p><p><button class="btn wide" data-act="pdf">Скачать PDF</button></p>' + (inClaude ? '' : '<p><button class="btn alt wide" data-act="print">Напечатать сразу</button></p>') + '<div class="sheets">' + sh.map(function (s) { return '<div class="pw">' + s + '</div>'; }).join('') + '</div>'; }
       if (t === 'copy') b = '<p>Перепишите крупно, печатными буквами. Одна бумажка на одну карточку.</p><p><button class="btn alt wide" data-act="copy">Скопировать всё</button></p><div class="stack"><div class="copyc"><h3>Письмо</h3>' + esc(letterText(q)) + '</div>' + q.cards.map(function (c) { return '<div class="copyc"><h3>№ ' + c.n + '</h3><div class="g">' + esc(View.text(c, q)) + '</div></div>'; }).join('') + '</div>';
       return shell(['home', 'На главную'], q.team ? 'Дело команды' : 'Дело: ' + esc(q.kids[0].name), (S.example ? '<div class="ribbon">Готовый пример: ' + esc(S.example) + '</div>' : '') +
@@ -167,7 +168,7 @@
     }
     box.innerHTML = '<div class="wrap"><div class="stack">' +
       (end ? View.diplomas(q).join('') : i ? View.card(s, q) : View.letter(q)) + '</div>' + (S.skipped && !end && s.last ? skipped(s, q) : '') + (S.hint && !end ? '<div class="hintbox" role="status">' + (s.last ? View.giftHint(s.to) : s.hint) + '</div>' : '') +
-      '<div class="acts">' + (end ? '' : '<button class="btn" data-act="next">' + (s.last ? 'Тайник найден!' : 'Есть карточка № ' + (i + 1)) + '</button>' + (S.hint ? '' : '<button class="btn alt" id="hintbtn" data-act="hint">Подсказка</button>')) + gateBtn() + '</div></div>';
+      (end ? '<div class="hintbox" role="status"><b>Дело раскрыто!</b> Покажи диплом взрослым и обними их покрепче.</div>' : '') + '<div class="acts">' + (end ? '' : '<button class="btn" data-act="next">' + (s.last ? 'Тайник найден!' : 'Есть карточка № ' + (i + 1)) + '</button>' + (S.hint ? '' : '<button class="btn alt" id="hintbtn" data-act="hint">Подсказка</button>')) + gateBtn() + '</div></div>';
     if (!end && !S.hint) { tick(); timer = setInterval(tick, 500); }
   }
   function tick() {
@@ -188,7 +189,7 @@
   function resume(s) { F = s.form; S.seed = s.seed; S.token = s.token; S.done = s.done; S.start = s.start || 0; S.example = ''; S.tab = 'cheat'; set(s.raw, s.words); S.screen = 'result'; render(); if (s.play >= 0) { S.play = s.play; S.opened = s.opened || Date.now(); S.hint = S.answer = S.gate = false; renderPlay(); } }
 
   async function unlock(token) { var m = Api.mask(input()), raw = await Api.quest(token, m.input); S.token = token; S.done = false; S.start = 0; S.play = -1; set(raw, m.words); S.tab = 'cheat'; if (!save()) toast('Браузер не дал сохранить квест. Не закрывайте страницу до конца игры.'); go('result'); }
-  async function example(id) { try { var q = await Api.example(id); S.example = EXAMPLES[id].title; S.quest = q; S.done = false; S.start = 0; S.tab = 'cheat'; go('result'); } catch (e) { toast(e.message); } }
+  async function example(id) { try { var q = await Api.example(id); S.example = EXAMPLES[id].title; S.quest = q; S.done = false; S.start = 0; S.tab = 'cards'; go('result'); } catch (e) { toast(e.message); } }
   async function change(op, n, btn) {
     await work(btn, op === 'swap' ? 'Меняем…' : 'Убираем…', async function () {
       try {

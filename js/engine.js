@@ -163,12 +163,16 @@ var Engine = (function (PLACES, TASKS, THEME) {
       var key = keyBlock(ls.join(''), printer ? TASKS.symbols : many(12, function (_, i) { return i + 1; }));
       return [key, {b: 'code', items: ls.map(function (l) { return codeOf(key, l); })}];
     }
+    function easy(a, op, b) { return op === '+' ? a % 10 + b % 10 < 10 : !(a >= 10 && a % 10 < b % 10); }
     function sumsCode(w) {
       var key = keyBlock(w, many(15, function (_, i) { return i + 4; }));
       return [{b: 'sums', items: w.split('').map(function (l) {
         var r = codeOf(key, l), x;
-        if (R() < .5) { x = int(1, r - 1); return {a: x, op: '+', b: r - x}; }
-        x = int(1, 20 - r); return {a: r + x, op: '−', b: x};
+        for (var g = 0; g < 60; g++) {   // без перехода через десяток
+          if (R() < .5) { x = int(1, r - 1); if (easy(x, '+', r - x)) return {a: x, op: '+', b: r - x}; }
+          else { x = int(1, 20 - r); if (easy(r + x, '−', x)) return {a: r + x, op: '−', b: x}; }
+        }
+        return r > 10 ? {a: 10, op: '+', b: r - 10} : {a: r + 10, op: '−', b: 10};
       })}, key];
     }
     /* задание «добудь число» для любого возраста; hi ограничивает ответ */
@@ -181,7 +185,7 @@ var Engine = (function (PLACES, TASKS, THEME) {
         return {n: n, text: 'Посчитай ' + name + '.', blocks: [{b: 'many', items: Array(n).fill(icon), count: icon}], say: 'выходит ' + n};
       }
       if (band === 10) { var q = ask10(); return {n: q.a, text: q.q, blocks: [], say: 'выходит ' + q.a}; }
-      var r, x, y, z; do { r = int(team ? 3 : 6, team ? 10 : 15); z = int(2, 5); x = int(5, 12); y = r + z - x; } while (y < 2 || y === z);
+      var r, x, y, z, g2 = 0; do { r = int(team ? 3 : 6, team ? 10 : 15); z = int(2, 5); x = int(5, 12); y = r + z - x; } while ((y < 2 || y === z || !easy(x, '+', y) || !easy(x + y, '−', z)) && g2++ < 500);
       return {n: r, text: fill(story(), {a: x, b: y, c: z}), sum: [x, y, z], blocks: [], say: x + ' + ' + y + ' − ' + z + ' = ' + r};
     }
     var like = likes[0], thing = like ? [like.icon, like.many] : ['flake', 'снежинки'], thing2 = likes[1] ? [likes[1].icon, likes[1].many] : ['flake', 'снежинки'];
@@ -217,7 +221,7 @@ var Engine = (function (PLACES, TASKS, THEME) {
       move: function (p, b) { return {text: p['m' + Math.min(b, 7)], blocks: []}; },
       choice: function (p) { return {text: p.c3, blocks: []}; },
       look: function (p) { return {text: 'Найди дома такое же!', say: 'на картинке ' + p.word.toLowerCase(), blocks: [{b: 'look', place: p.id}]}; },
-      half: function (p) { return {text: 'Половинка спряталась в сугроб. Что это? Беги туда!', say: 'половинка картинки', blocks: [{b: 'half', place: p.id}]}; },
+      half: function (p) { return {text: 'Половинка спряталась в сугроб. Что это? Иди туда!', say: 'половинка картинки', blocks: [{b: 'half', place: p.id}]}; },
       tiles: function (p) { var o; do { o = mix([0, 1, 2, 3]); } while (o.some(function (x, i) { return x === i; })); return {text: 'Картинка рассыпалась на четыре части. Что было нарисовано? Можно разрезать и сложить.', say: 'кусочки складываются в картинку', blocks: [{b: 'tiles', place: p.id, order: o}]}; },
       letters: function (p, b) {
         var ls = p.word.split('');
@@ -268,7 +272,7 @@ var Engine = (function (PLACES, TASKS, THEME) {
       liar: function (p) {
         for (var g = 0; g < 4000; g++) {
           var ids = mix(decoys(2).concat(p.id)), notes = ids.map(function () { return {no: R() < .5, place: pick(ids)}; }), x = truth(ids, notes);
-          if (x.length === 1 && x[0] === p.id && uniq(notes.map(function (n) { return n.no + n.place; })).length === 3 && uniq(notes.map(function (n) { return n.place; })).length > 1) return {text: 'На трёх местах висят записки. Правду говорит только одна. Где донесение?', say: 'в других случаях правдивых записок не одна', blocks: [{b: 'notes', ids: ids, items: notes}]};
+          if (x.length === 1 && x[0] === p.id && uniq(notes.map(function (n) { return n.no + n.place; })).length === 3 && uniq(notes.map(function (n) { return n.place; })).length > 1) return {text: 'На карточке три записки с трёх мест. Правду говорит только одна. Где донесение?', say: 'в других случаях правдивых записок не одна', blocks: [{b: 'notes', ids: ids, items: notes}]};
         }
         throw new Error('записки не подобрались');
       },
@@ -326,6 +330,7 @@ var Engine = (function (PLACES, TASKS, THEME) {
         out.mode = 'tiles'; out.ask = 'Картинка рассыпалась! Что на ней было?'; out.common = task('tiles', p, 3).blocks; out.join = 'Узнали? Идите туда вместе!';
       }
       kids.forEach(function (k, j) { if (!parts[j]) put(k, guard(k)); });
+      if (i === N - 1) kids.forEach(function (k, j) { if (parts[j].kind === 'patrol') parts[j] = {kind: 'patrol', text: 'Ты открываешь тайник первым! Жди, пока команда найдёт место, и веди всех туда.', blocks: []}; });
       out.parts = kids.map(function (k, j) { return {kid: k, task: parts[j]}; });
       out.finder = who(2).name;
       return out;

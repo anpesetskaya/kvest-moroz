@@ -26,7 +26,7 @@ hat:'<circle class="w" cx="32" cy="10" r="7"/><path class="f" d="M10 42Q10 16 32
 arbuz:'<path class="f" d="M4 22h56q-3 32-28 32T4 22z"/><path class="w" d="M11 22h42q-3 24-21 24T11 22z"/><path class="k" d="M22 28l3 5h-4zM32 32l3 5h-5zM42 28l2 5h-5z"/>',
 banan:'<path class="f" d="M46 5q4 1 3 6 12 24-8 40-14 10-32 2-4-4 1-7 18 2 26-12 6-10 5-23 1-6 5-6z"/><path d="M44 14q4 22-14 34"/>',
 vedro:'<path d="M12 22q0-18 20-18t20 18"/><path class="f" d="M10 22h44l-6 36H16z"/><ellipse class="w" cx="32" cy="22" rx="22" ry="5"/><path d="M14 40h36"/>',
-grib:'<path class="w" d="M24 32q2 14-4 26h24q-6-12-4-26z"/><path class="f" d="M4 34Q6 6 32 6t28 28q-14 4-28 4T4 34z"/><circle class="w" cx="20" cy="24" r="4"/><circle class="w" cx="36" cy="16" r="4"/><circle class="w" cx="46" cy="27" r="3"/>',
+grib:'<path class="w" d="M24 32q2 14-4 26h24q-6-12-4-26z"/><path class="f" d="M4 34Q6 6 32 6t28 28q-14 4-28 4T4 34z"/>',
 dom:'<path class="w" d="M12 28h40v30H12z"/><path class="f" d="M4 30L32 6l28 24z"/><path class="f" d="M18 38h11v10H18z"/><path d="M36 58V38h10v20M45 17V8h6v14"/>',
 yozh:'<path class="f" d="M46 46Q52 20 30 16l-2-7-5 7-8-4 1 8-9 1 4 7-7 5 7 3-4 7z"/><path class="w" d="M44 26q12 6 16 18-2 4-10 4H40q-4-12 4-22z"/><circle class="k" cx="49" cy="36" r="2"/><circle class="k" cx="59" cy="43" r="3"/><path d="M16 48v6M42 48v6M20 26l4 5M30 24l2 6M20 38l5 2M8 48h42"/>',
 zhuk:'<path d="M14 30L5 24M12 42H3M16 52l-9 7M50 30l9-6M52 42h9M48 52l9 7M27 12Q16 12 20 2M37 12Q48 12 44 2"/><ellipse class="f" cx="32" cy="42" rx="18" ry="19"/><path class="k" d="M19 27q2-17 13-17t13 17q-13 5-26 0z"/><path d="M32 29v32"/>',
