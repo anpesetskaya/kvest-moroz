@@ -3,7 +3,7 @@
 var CONFIG = {
   api: '',
   demo: true,
-  prices: {one: 490, team: 690, code: 390, pack: 30},
+  prices: {one: 14.9, team: 18.9, oneRub: 390, teamRub: 490, code: 11.9, pack: 30},
   contact: '',         /* почта или ссылка для компаний */
   feedback: 'kvest_moroz_help' /* Telegram, куда пишут отзывы, когда сервера нет */
 };
