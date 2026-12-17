@@ -249,7 +249,9 @@ var Engine = (function (PLACES, TASKS, THEME) {
       cipher: function (p) { return {text: 'Замени каждый ' + (printer ? 'значок' : 'номер') + ' буквой из ключа.', blocks: symbolCode(p.word.split(''))}; },
       odd: function (p, b) {
         if (b === 5) { var s = crossSet(p, [5, 5], printer ? 2 : 2); return {text: s.rules.map(crossText).join(' ') + ' Что осталось? Туда и идём!', rules: s.rules, say: 'остальное вычёркивается', blocks: [{b: 'items', items: s.items}]}; }
-        var no = mix(TASKS.noise).slice(0, 2), out = [];
+        var like = {Щ: 'ШЦ', Ц: 'ЩШ', Ы: 'ЬБ', Э: 'ЗЕ', Ю: 'Ю', Ж: 'ЖХ'}, no = [];
+        mix(TASKS.noise).forEach(function (n) { if (no.length < 2 && !(like[n] + n).split('').some(function (l) { return p.word.indexOf(l) >= 0; }) && !no.some(function (m) { return (like[m] || '').indexOf(n) >= 0; })) no.push(n); });
+        var out = [];
         p.word.split('').forEach(function (l, i) { many(p.word.length > 7 ? 1 : int(i ? 1 : 0, 2), function () { out.push(pick(no)); }); out.push(l); });
         no.forEach(function (x) { out.push(x); });
         return {text: 'Метель подбросила лишние буквы. Вычеркни все ' + no[0] + ' и все ' + no[1] + ', остальное прочитай.', blocks: [{b: 'soup', items: out, no: no}]};
@@ -286,7 +288,7 @@ var Engine = (function (PLACES, TASKS, THEME) {
     function task(kind, p, b) { var t = make[kind](p, b); t.kind = kind; return t; }
 
     /* ---------- командная карточка ---------- */
-    var turn = int(0, K - 1), guard = function (k) { return {kind: 'patrol', text: k && k.band === 10 ? patrol10() : patrol(), blocks: []}; };
+    var turn = int(0, K - 1), guard = function (k) { return {kind: 'patrol', text: k && k.band >= 7 ? patrol10() : patrol(), blocks: []}; };
     function teamStep(type, p, i) {
       var who = function (n) { return kids[(turn + i + n) % K]; }, parts = {}, out = {common: [], join: ''};
       var put = function (k, t) { parts[kids.indexOf(k)] = t; };
