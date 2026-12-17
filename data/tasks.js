@@ -20,11 +20,11 @@ var TASKS = {
          N5: 'riddle grid logic shift liar columns',         N8: 'riddle grid logic shift riddle liar columns logic meta'}
   },
   /* Команда 2–4. together: каждый добывает число; cross: каждый вычёркивает своё; glue: у каждого кусок слова; pair: двое отвечают, остальные в дозоре */
-  team: {5: 'pair together cross glue pair together', 8: 'pair together cross glue pair cross together glue pair'},
+  team: {5: 'pair together cross glue pair together', 8: 'pair together cross glue pair cross glue pair together'},
   /* Картинка на каждую букву. Для Е, Ь и Ю понятной картинки нет: буква на карточке уже открыта. */
   pics: {
     А:{id:'arbuz',w:'арбуз'}, Б:{id:'banan',w:'банан'}, В:{id:'vedro',w:'ведро'}, Г:{id:'grib',w:'гриб'},
-    Д:{id:'dom',w:'дом'}, Ё:{id:'yozh',w:'ёж'}, Ж:{id:'zhuk',w:'жук'}, З:{id:'zont',w:'зонт'}, И:{id:'igla',w:'иголка'},
+    Д:{id:'dom',w:'дом'}, Ё:{id:'yozh',w:'ёж'}, Ж:{id:'zhuk',w:'жук'}, З:{id:'zont',w:'зонт'},
     К:{id:'klyuch',w:'ключ'}, Л:{id:'lozhka',w:'ложка'}, М:{id:'myach',w:'мяч'}, Н:{id:'nozhnicy',w:'ножницы'},
     О:{id:'ochki',w:'очки'}, П:{id:'pingvin',w:'пингвин'}, Р:{id:'ryba',w:'рыба'}, С:{id:'snegovik',w:'снеговик'},
     Т:{id:'tort',w:'торт'}, У:{id:'ulitka',w:'улитка'}, Ф:{id:'flag',w:'флаг'}, Ч:{id:'chasy',w:'часы'}, Ш:{id:'shar',w:'шарик'}
